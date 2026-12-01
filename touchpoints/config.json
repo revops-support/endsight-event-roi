@@ -1,5 +1,5 @@
 {
-  "_note": "Touchpoints from the Endsight Touchpoint Index sheet. Matchers are filled from each workflow's enrollment trigger when the workflow API is readable; the sheet's page title or form keywords are the fallback.",
+  "_note": "Touchpoints from the Endsight Touchpoint Index sheet. Matchers are filled from each workflow's enrollment trigger when the workflow API is readable; the sheet's page title or form keywords are the fallback. Form ids come from the forms live members actually submitted (contact conversion events), because the workflow API refuses these flows.",
   "since": "2026-01-01",
   "dedupe": "contact+touchpoint+day",
   "sourceLagMinutes": 30,
@@ -14,12 +14,15 @@
       "memberStatus": "Filled Out Form",
       "sheetReference": "https://get.endsight.net/lets-talk",
       "match": {
-        "formIds": [],
+        "formIds": [
+          "44b24000-7e69-4b64-86a0-2cb99420128a"
+        ],
         "formNameKeywords": [
           "let's talk",
           "lets talk",
           "lets-talk"
-        ]
+        ],
+        "formNames": "MASTER: Start a Conversation"
       }
     },
     {
@@ -75,10 +78,14 @@
       "memberStatus": "Registered",
       "sheetReference": "AI Office Hours",
       "match": {
-        "formIds": [],
+        "formIds": [
+          "47990adc-d24d-424d-aaa5-478f894e95c8",
+          "85d9a1d1-97b2-4875-9a5d-85a3d3219f6c"
+        ],
         "formNameKeywords": [
           "ai office hours"
-        ]
+        ],
+        "formNames": "MASTER: Dev Webinar, MASTER: Short Dev Webinar"
       }
     },
     {
@@ -89,11 +96,14 @@
       "memberStatus": "Registered",
       "sheetReference": "Cybersecurity Office Hours",
       "match": {
-        "formIds": [],
+        "formIds": [
+          "783859be-23d3-4173-a316-98e0c35fec96"
+        ],
         "formNameKeywords": [
           "security office hours",
           "cybersecurity office hours"
-        ]
+        ],
+        "formNames": "MASTER: Endsight Security Office Hours"
       }
     },
     {
@@ -104,13 +114,16 @@
       "memberStatus": "Registered",
       "sheetReference": "Cybersecurity Fundamentals Training",
       "match": {
-        "formIds": [],
+        "formIds": [
+          "501b59b4-828b-4fb0-9d43-ca5480b35d70"
+        ],
         "formNameKeywords": [
           "cybersecurity training",
           "cybersecurity fundamentals",
           "cyber training",
           "end-user cybersecurity"
-        ]
+        ],
+        "formNames": "MASTER: Cyber Security Training 2.0 Webpage"
       }
     },
     {

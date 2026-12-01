@@ -25,7 +25,7 @@ const SINCE = process.env.SINCE || cfg.since;
 const sinceMs = Date.parse(SINCE + 'T00:00:00-08:00');
 const LAG = (cfg.sourceLagMinutes || 30) * 60000;
 const log = (...a) => console.log('[backfill]', ...a);
-const diag = {since: SINCE, access: {}, touchpoints: {}, counts: {}, pageTitles: {}, forms: {}};
+const diag = {since: SINCE, access: {}, touchpoints: {}, counts: {}, pageTitles: {}, forms: {}, formPages: {}, formList: []};
 
 async function hs(path, {method = 'GET', body, soft = false} = {}) {
   for (let attempt = 0; attempt < 7; attempt++) {
@@ -51,7 +51,7 @@ async function hs(path, {method = 'GET', body, soft = false} = {}) {
   throw new Error(`${method} ${path} kept failing after retries`);
 }
 
-const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+const norm = (s) => String(s || '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, ' ').trim();
 const normUrl = (u) => String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
 const pacificDay = (ms) => new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(ms));
 function utms(url) {
@@ -151,6 +151,7 @@ for (const archived of [false, true]) {
     after = r.paging?.next?.after || null;
   } while (after);
 }
+diag.formList = forms;
 const formTps = cfg.touchpoints.filter((t) => t.kind === 'form');
 for (const tp of formTps) {
   const fromFlow = tp.derived.formIds.length ? tp.derived.formIds : [];
@@ -175,6 +176,9 @@ for (const tp of formTps) {
         const email = (s.values || []).find((v) => v.name === 'email')?.value;
         subs.push({tp, formId, at: s.submittedAt, email: email ? email.toLowerCase().trim() : null, url: s.pageUrl || ''});
         n++;
+        const pages = diag.formPages[formId] || (diag.formPages[formId] = {});
+        const pu = normUrl(s.pageUrl) || '(no page url)';
+        pages[pu] = (pages[pu] || 0) + 1;
       }
       after = r.paging?.next?.after || null;
     } while (after);
@@ -262,7 +266,13 @@ for (const r of rows) {
   lines.push(cols.map((k) => esc(rec[k])).join(','));
 }
 diag.counts.rowsMissingContact = missingContact;
-for (const tp of cfg.touchpoints) diag.touchpoints[tp.touchpointId].rows = rows.filter((r) => r.tp === tp).length;
+for (const tp of cfg.touchpoints) {
+  const mine = rows.filter((r) => r.tp === tp);
+  diag.touchpoints[tp.touchpointId].rows = mine.length;
+  const urls = {};
+  for (const r of mine) { const u = normUrl(r.url) || '(none)'; urls[u] = (urls[u] || 0) + 1; }
+  diag.touchpoints[tp.touchpointId].urls = urls;
+}
 await writeFile(`${OUT}/touchpoint-backfill.csv`, lines.join('\n'));
 await writeFile(`${OUT}/diagnostics.json`, JSON.stringify(diag, null, 2));
 log('access:', JSON.stringify(diag.access));
