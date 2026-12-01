@@ -11,6 +11,7 @@
 // For each engagement the contact's lifecycle stage, latest source and company are taken as they stood
 // at that moment from property history, the same values the live flows copy. Engagements that already
 // have a Touchpoint Member (same contact, touchpoint and day) are skipped, so a rerun creates nothing twice.
+// After creating, every member's associations are checked and repaired (section 7b).
 //
 // Env: HUBSPOT_TOKEN, SINCE (default config.since), OUT_DIR (default out),
 //      CREATE ("true" to create records), CLEANUP ("true" to delete the TMP segments and folder),
@@ -201,7 +202,7 @@ diag.counts.engagements = engagements.length;
 diag.counts.rows = rows.length;
 
 // ---------------------------------------------------------------- 5. Existing Touchpoint Members
-const existing = new Set();
+const existing = new Map(); // email|touchpoint|day -> member id
 {
   let after = null, n = 0;
   do {
@@ -214,7 +215,7 @@ const existing = new Set();
     for (const m of r.results || []) {
       const p = m.properties;
       const day = p.touchpoint_engaged_date ? String(p.touchpoint_engaged_date).slice(0, 10) : pacificDay(Date.parse(p.hs_createdate));
-      existing.add(`${String(p.hs_name || '').toLowerCase()}|${p.touchpoint_id}|${day}`);
+      existing.set(`${String(p.hs_name || '').toLowerCase()}|${p.touchpoint_id}|${day}`, String(m.id));
       n++;
     }
     after = r.paging?.next?.after || null;
@@ -261,10 +262,10 @@ for (const r of rows) {
   if (!props.lifecycle_stage) flags.push('no lifecycle stage at the time');
   if (r.approx) flags.push('approximate: month');
   let skip = null;
-  if (excluded.some((d) => email.endsWith(d))) skip = 'test contact (excluded domain)';
+  if (excluded.some((d) => email.endsWith(d))) skip = 'internal or test contact (excluded domain)';
   else if (existing.has(`${email}|${r.tp.touchpointId}|${day}`)) skip = 'already has a Touchpoint Member';
   else if (r.at >= pacificMidnight(cfg.liveSince) && !r.approx) skip = 'after go-live, left to the live flows';
-  out.push({r, c, props, flags, skip, company});
+  out.push({r, c, props, flags, skip, company, existingId: skip === 'already has a Touchpoint Member' ? existing.get(`${email}|${r.tp.touchpointId}|${day}`) : null});
 }
 
 // ---------------------------------------------------------------- 7. Create
@@ -277,9 +278,17 @@ if (CREATE && String(diag.access.existingMembers).startsWith('ok')) {
     const batch = toCreate.slice(i, i + 100);
     const r = await hs(`/crm/v3/objects/${MEMBER}/batch/create`, {method: 'POST', soft: true, body: {inputs: batch.map((o) => ({properties: o.props}))}});
     if (r.error) { diag.errors.push(`create batch ${i / 100 + 1}: ${r.error.message}`); console.error(r.error.message); break; }
-    // Results come back in input order for batch create.
-    (r.results || []).forEach((res, j) => { batch[j].memberId = String(res.id); });
+    // Batch create does not return results in input order, so match each result to its input by
+    // contact email, touchpoint and day (unique within a batch) before associating anything.
+    const keyOf = (pr) => `${String(pr.hs_name || '').toLowerCase()}|${pr.touchpoint_id}|${String(pr.touchpoint_engaged_date || '').slice(0, 10)}`;
+    const byKey = new Map(batch.map((o) => [keyOf(o.props), o]));
+    let unmatched = 0;
+    for (const res of r.results || []) {
+      const o = byKey.get(keyOf(res.properties || {}));
+      if (o && !o.memberId) o.memberId = String(res.id); else unmatched++;
+    }
     created += (r.results || []).length;
+    if (unmatched) { diag.errors.push(`create batch ${i / 100 + 1}: ${unmatched} result(s) could not be matched to their input; stopped before associating`); break; }
     // Associations, as the live flows make them: contact, touchpoint, company.
     for (const [toType, pick] of [['0-1', (o) => o.r.contactId], [TOUCHPOINT, (o) => o.r.tp.touchpointId], ['0-2', (o) => o.company]]) {
       const inputs = batch.filter((o) => o.memberId && pick(o)).map((o) => ({from: {id: o.memberId}, to: {id: String(pick(o))}}));
@@ -297,6 +306,122 @@ if (CREATE && String(diag.access.existingMembers).startsWith('ok')) {
   }
 }
 diag.counts.created = created;
+
+// ---------------------------------------------------------------- 7b. Verify and repair associations
+// Every Touchpoint Member should be associated with the Touchpoint named in its touchpoint_id.
+// Backfilled members (notes start "2026 backfill") should also be associated with exactly the contact
+// whose email is in hs_name and the company in company_id. Live-flow members get their Touchpoint
+// association added if it is missing; their contact and company associations are only reported.
+// Backfilled members of excluded email domains (internal and test contacts) are archived.
+async function listAllMembers() {
+  const all = [];
+  let after = null;
+  do {
+    const r = await hs(`/crm/v3/objects/${MEMBER}?limit=100&properties=hs_name,touchpoint_id,company_id,touchpoint_notes${after ? '&after=' + after : ''}`);
+    all.push(...(r.results || []));
+    after = r.paging?.next?.after || null;
+  } while (after);
+  return all;
+}
+async function assocMap(toType, ids) {
+  const map = new Map();
+  for (let i = 0; i < ids.length; i += 1000) {
+    const r = await hs(`/crm/v4/associations/${MEMBER}/${toType}/batch/read`, {method: 'POST', soft: true, body: {inputs: ids.slice(i, i + 1000).map((id) => ({id}))}});
+    if (r.error) throw r.error;
+    for (const x of r.results || []) map.set(String(x.from.id), (x.to || []).map((t) => String(t.toObjectId)));
+  }
+  return map;
+}
+async function chunked(path, inputs, size = 100) {
+  let ok = 0;
+  for (let i = 0; i < inputs.length; i += size) {
+    const r = await hs(path, {method: 'POST', soft: true, body: {inputs: inputs.slice(i, i + size)}});
+    if (r.error) diag.errors.push(`${path.split('/').slice(-4).join('/')}: ${r.error.message.slice(0, 300)}`); else ok += Math.min(size, inputs.length - i);
+  }
+  return ok;
+}
+const REPAIR = CREATE && String(diag.access.existingMembers).startsWith('ok');
+if (REPAIR) {
+  const v = diag.verify = {};
+  try {
+    const members = await listAllMembers();
+    const ids = members.map((m) => String(m.id));
+    const isBackfill = (m) => String(m.properties.touchpoint_notes || '').startsWith('2026 backfill');
+    const emailOf = (m) => String(m.properties.hs_name || '').toLowerCase();
+    // Archive backfilled members for excluded domains.
+    const drop = members.filter((m) => isBackfill(m) && excluded.some((d) => emailOf(m).endsWith(d)));
+    v.archivedExcluded = drop.length ? await chunked(`/crm/v3/objects/${MEMBER}/batch/archive`, drop.map((m) => ({id: String(m.id)}))) : 0;
+    const dropIds = new Set(drop.map((m) => String(m.id)));
+    const keep = members.filter((m) => !dropIds.has(String(m.id)));
+    v.members = keep.length;
+    v.backfilled = keep.filter(isBackfill).length;
+    v.live = keep.length - v.backfilled;
+    const [tpA, cA, coA] = [await assocMap(TOUCHPOINT, ids), await assocMap('0-1', ids), await assocMap('0-2', ids)];
+    // Contact ids by email: from the contacts this job read, then HubSpot for any others.
+    const emailId = new Map();
+    for (const c of contacts.values()) if (c.properties?.email) emailId.set(String(c.properties.email).toLowerCase(), String(c.id));
+    const missing = [...new Set(keep.filter(isBackfill).map(emailOf).filter((e) => e && !emailId.has(e)))];
+    for (let i = 0; i < missing.length; i += 100) {
+      const r = await hs('/crm/v3/objects/contacts/batch/read', {method: 'POST', soft: true, body: {idProperty: 'email', properties: ['email'], inputs: missing.slice(i, i + 100).map((id) => ({id}))}});
+      for (const c of r.results || []) emailId.set(String(c.properties.email).toLowerCase(), String(c.id));
+    }
+    const add = {[TOUCHPOINT]: [], '0-1': [], '0-2': []}, remove = {[TOUCHPOINT]: [], '0-1': [], '0-2': []};
+    const tally = {touchpointOk: 0, touchpointAdded: 0, touchpointWrongRemoved: 0, liveTouchpointExtra: 0, contactOk: 0, contactFixed: 0, contactUnresolved: 0, companyOk: 0, companyFixed: 0, liveWithoutContact: 0, liveWithoutCompany: 0};
+    for (const m of keep) {
+      const id = String(m.id), p = m.properties, bf = isBackfill(m);
+      // Touchpoint
+      const want = String(p.touchpoint_id || ''), have = tpA.get(id) || [];
+      if (want) {
+        if (have.includes(want) && have.length === 1) tally.touchpointOk++;
+        else {
+          if (!have.includes(want)) { add[TOUCHPOINT].push({from: {id}, to: {id: want}}); tally.touchpointAdded++; }
+          const extra = have.filter((x) => x !== want);
+          if (extra.length && bf) { remove[TOUCHPOINT].push({from: {id}, to: extra.map((x) => ({id: x}))}); tally.touchpointWrongRemoved++; }
+          else if (extra.length) tally.liveTouchpointExtra++;
+          if (have.includes(want) && !extra.length) tally.touchpointOk++;
+        }
+      }
+      if (!bf) {
+        if (!(cA.get(id) || []).length) tally.liveWithoutContact++;
+        if (!(coA.get(id) || []).length) tally.liveWithoutCompany++;
+        continue;
+      }
+      // Contact
+      const cWant = emailId.get(emailOf(m)), cHave = cA.get(id) || [];
+      if (!cWant) tally.contactUnresolved++;
+      else if (cHave.length === 1 && cHave[0] === cWant) tally.contactOk++;
+      else {
+        const wrong = cHave.filter((x) => x !== cWant);
+        if (wrong.length) remove['0-1'].push({from: {id}, to: wrong.map((x) => ({id: x}))});
+        if (!cHave.includes(cWant)) add['0-1'].push({from: {id}, to: {id: cWant}});
+        tally.contactFixed++;
+      }
+      // Company
+      const coWant = String(p.company_id || ''), coHave = coA.get(id) || [];
+      if ((coWant && coHave.length === 1 && coHave[0] === coWant) || (!coWant && !coHave.length)) tally.companyOk++;
+      else {
+        const wrong = coHave.filter((x) => x !== coWant);
+        if (wrong.length) remove['0-2'].push({from: {id}, to: wrong.map((x) => ({id: x}))});
+        if (coWant && !coHave.includes(coWant)) add['0-2'].push({from: {id}, to: {id: coWant}});
+        tally.companyFixed++;
+      }
+    }
+    for (const t of [TOUCHPOINT, '0-1', '0-2']) {
+      if (remove[t].length) await chunked(`/crm/v4/associations/${MEMBER}/${t}/batch/archive`, remove[t]);
+      if (add[t].length) await chunked(`/crm/v4/associations/${MEMBER}/${t}/batch/associate/default`, add[t]);
+    }
+    Object.assign(v, tally);
+    // Read back and count what is now correct.
+    const [tpB, cB] = [await assocMap(TOUCHPOINT, keep.map((m) => String(m.id))), await assocMap('0-1', keep.map((m) => String(m.id)))];
+    v.after = {
+      touchpointCorrect: keep.filter((m) => { const h = tpB.get(String(m.id)) || []; return h.includes(String(m.properties.touchpoint_id)); }).length,
+      backfilledContactCorrect: keep.filter((m) => isBackfill(m) && (cB.get(String(m.id)) || []).join() === (emailId.get(emailOf(m)) || 'x')).length
+    };
+    log('verify:', JSON.stringify(v));
+  } catch (e) {
+    diag.errors.push(`verify: ${e.message.slice(0, 400)}`);
+  }
+}
 
 // ---------------------------------------------------------------- 8. Cleanup
 // Only clean up once every record is in, so a failed run can be rerun against the same segments.
@@ -324,7 +449,7 @@ for (const o of out) {
   const pr = o.props || {};
   const rec = {
     result: o.skip ? `skipped: ${o.skip}` : o.memberId ? 'created' : CREATE ? 'not created (see errors)' : 'to create',
-    touchpoint_member_id: o.memberId || '', touchpoint_id: o.r.tp.touchpointId, touchpoint_name: o.r.tp.name.trim(), touchpoint_member_status: o.r.tp.memberStatus,
+    touchpoint_member_id: o.memberId || o.existingId || '', touchpoint_id: o.r.tp.touchpointId, touchpoint_name: o.r.tp.name.trim(), touchpoint_member_status: o.r.tp.memberStatus,
     engagement_type: o.r.kind, touchpoint_engaged_date: pacificDay(o.r.at), engaged_at_utc: new Date(o.r.at).toISOString(), engagements_that_day: o.r.count,
     contact_id: o.r.contactId, email: p.email, first_name: p.firstname, last_name: p.lastname, contact_created: p.createdate,
     company_id: pr.company_id, lifecycle_stage: pr.lifecycle_stage, engagement_source: pr.engagement_source, engagement_source_detail: pr.engagement_source_detail,

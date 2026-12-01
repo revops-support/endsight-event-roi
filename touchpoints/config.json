@@ -428,7 +428,8 @@
   },
   "liveSince": "2026-11-24",
   "excludeEmailDomains": [
-    "revopsglobal.com"
+    "revopsglobal.com",
+    "endsight.net"
   ],
   "_hardEngagement": "Hard engagement = a Touchpoint Member on a handraiser touchpoint or a BOFU touchpoint (Endsight Touchpoint Index columns Is Handraiser and Funnel Stage). Touchpoints added later without an entry here default by type: Contact Form = handraiser and BOFU, Pricing Page = BOFU."
 }
