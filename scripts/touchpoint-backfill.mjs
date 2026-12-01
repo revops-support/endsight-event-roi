@@ -293,8 +293,8 @@ if (CREATE && String(diag.access.existingMembers).startsWith('ok')) {
     for (const [toType, pick] of [['0-1', (o) => o.r.contactId], [TOUCHPOINT, (o) => o.r.tp.touchpointId], ['0-2', (o) => o.company]]) {
       const inputs = batch.filter((o) => o.memberId && pick(o)).map((o) => ({from: {id: o.memberId}, to: {id: String(pick(o))}}));
       if (!inputs.length) continue;
-      const a = await hs(`/crm/v4/associations/${MEMBER}/${toType}/batch/associate/default`, {method: 'POST', soft: true, body: {inputs}});
-      if (a.error) diag.errors.push(`associate ${toType} batch ${i / 100 + 1}: ${a.error.message}`);
+      // Invalid company ids (deleted or merged since) are dropped here and resolved in the repair pass.
+      await chunked(`/crm/v4/associations/${MEMBER}/${toType}/batch/associate/default`, inputs);
     }
     // Check the first record against what was sent before going further.
     if (i === 0 && batch[0].memberId) {
@@ -332,11 +332,25 @@ async function assocMap(toType, ids) {
   }
   return map;
 }
+// Posts inputs in chunks. HubSpot rejects a whole association batch when any target id is invalid
+// (a deleted or merged record), so on INVALID_OBJECT_IDS the chunk is retried without those inputs.
 async function chunked(path, inputs, size = 100) {
   let ok = 0;
   for (let i = 0; i < inputs.length; i += size) {
-    const r = await hs(path, {method: 'POST', soft: true, body: {inputs: inputs.slice(i, i + size)}});
-    if (r.error) diag.errors.push(`${path.split('/').slice(-4).join('/')}: ${r.error.message.slice(0, 300)}`); else ok += Math.min(size, inputs.length - i);
+    let part = inputs.slice(i, i + size);
+    let r = await hs(path, {method: 'POST', soft: true, body: {inputs: part}});
+    if (r.error && /INVALID_OBJECT_IDS/.test(r.error.message)) {
+      const bad = new Set([...r.error.message.matchAll(/=(\d+) is not valid/g)].map((m) => m[1]));
+      const toIds = (x) => (Array.isArray(x.to) ? x.to : [x.to]).map((t) => String(t.id));
+      const dropped = part.filter((x) => toIds(x).some((id) => bad.has(id)));
+      if (bad.size && dropped.length < part.length) {
+        diag.invalidTargets = [...new Set([...(diag.invalidTargets || []), ...bad])];
+        diag.droppedForInvalidTarget = (diag.droppedForInvalidTarget || 0) + dropped.length;
+        part = part.filter((x) => !dropped.includes(x));
+        r = await hs(path, {method: 'POST', soft: true, body: {inputs: part}});
+      }
+    }
+    if (r.error) diag.errors.push(`${path.split('/').slice(-4).join('/')}: ${r.error.message.slice(0, 300)}`); else ok += part.length;
   }
   return ok;
 }
@@ -365,6 +379,29 @@ if (REPAIR) {
       const r = await hs('/crm/v3/objects/contacts/batch/read', {method: 'POST', soft: true, body: {idProperty: 'email', properties: ['email'], inputs: missing.slice(i, i + 100).map((id) => ({id}))}});
       for (const c of r.results || []) emailId.set(String(c.properties.email).toLowerCase(), String(c.id));
     }
+    // Companies named in company_id may have been deleted or merged since the engagement. Resolve each
+    // to the surviving company if merged, else to the contact's current company, and update company_id.
+    const coIds = [...new Set(keep.filter(isBackfill).map((m) => String(m.properties.company_id || '')).filter(Boolean))];
+    const coLive = new Set(), coMerged = new Map();
+    for (let i = 0; i < coIds.length; i += 100) {
+      const r = await hs('/crm/v3/objects/companies/batch/read', {method: 'POST', soft: true, body: {properties: ['hs_merged_object_ids'], inputs: coIds.slice(i, i + 100).map((id) => ({id}))}});
+      if (r.error) throw r.error;
+      for (const c of r.results || []) {
+        coLive.add(String(c.id));
+        for (const old of String(c.properties?.hs_merged_object_ids || '').split(';').filter(Boolean)) coMerged.set(old, String(c.id));
+      }
+    }
+    const currentCompany = (m) => { const c = contacts.get(emailId.get(emailOf(m)) || ''); return String(c?.properties?.associatedcompanyid || ''); };
+    const coFix = [];
+    for (const m of keep.filter(isBackfill)) {
+      const was = String(m.properties.company_id || '');
+      if (!was || coLive.has(was)) continue;
+      const now = coMerged.get(was) || currentCompany(m);
+      m.properties.company_id = now;
+      coFix.push({id: String(m.id), properties: {company_id: now}});
+    }
+    if (coFix.length) v.companyIdRemapped = await chunked(`/crm/v3/objects/${MEMBER}/batch/update`, coFix);
+    v.companyIdsGone = coIds.filter((id) => !coLive.has(id)).length;
     const add = {[TOUCHPOINT]: [], '0-1': [], '0-2': []}, remove = {[TOUCHPOINT]: [], '0-1': [], '0-2': []};
     const tally = {touchpointOk: 0, touchpointAdded: 0, touchpointWrongRemoved: 0, liveTouchpointExtra: 0, contactOk: 0, contactFixed: 0, contactUnresolved: 0, companyOk: 0, companyFixed: 0, liveWithoutContact: 0, liveWithoutCompany: 0};
     for (const m of keep) {
