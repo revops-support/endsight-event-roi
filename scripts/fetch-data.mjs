@@ -326,7 +326,7 @@ async function touchpointData() {
   const index = Object.fromEntries(cfg.touchpoints.map((t) => [t.touchpointId, t]));
   try {
     const tps = await listAll('0-410', ['hs_course_name', 'type', 'subtype', 'cost', 'touchpoint_source', 'touchpoint_start_date', 'touchpoint_end_date', 'hs_createdate']);
-    const members = await listAll('0-162', ['touchpoint_id', 'touchpoint_member_status', 'touchpoint_engaged_date', 'hs_createdate', 'lifecycle_stage', 'engagement_source', 'touchpoint_notes', 'hs_name']);
+    const members = await listAll('0-162', ['touchpoint_id', 'touchpoint_member_status', 'touchpoint_engaged_date', 'hs_createdate', 'lifecycle_stage', 'engagement_source', 'engagement_source_detail', 'touchpoint_notes', 'hs_name']);
     // Internal and test contacts (config excludeEmailDomains) are left out of the dashboard.
     const excluded = (cfg.excludeEmailDomains || []).map((d) => '@' + String(d).toLowerCase());
     const tpMembers = members.filter((m) => m.properties.touchpoint_id && !excluded.some((d) => String(m.properties.hs_name || '').toLowerCase().endsWith(d)));
@@ -355,6 +355,7 @@ async function touchpointData() {
         s: p.touchpoint_member_status || null,
         a: /approximate/i.test(p.touchpoint_notes || '') ? 1 : 0,
         src: p.engagement_source || null,
+        sd: p.engagement_source_detail || null,
         lc: p.lifecycle_stage || null
       };
     });
@@ -602,7 +603,7 @@ async function main() {
     events, contacts, touches: resolved, deals, meetings,
     touchpoints: tpData.touchpoints,
     // Compact: tp touchpoint id, c contact id, d engaged day, s status, a approximate date (1/0), src engagement source, lc lifecycle stage then
-    members: tpData.members.filter((m) => m.c && contacts[m.c]).map((m) => ({id: m.id, tp: m.tp, c: m.c, d: m.d, s: m.s, a: m.a, src: m.src, lc: m.lc ? (stageLabels[m.lc] || m.lc).trim() : null}))
+    members: tpData.members.filter((m) => m.c && contacts[m.c]).map((m) => ({id: m.id, tp: m.tp, c: m.c, d: m.d, s: m.s, a: m.a, src: m.src, sd: m.sd, lc: m.lc ? (stageLabels[m.lc] || m.lc).trim() : null}))
   };
   // Send ids are only needed here; keep the page lean.
   for (const ev of data.events) for (const em of ev.emails) delete em.sendIds;

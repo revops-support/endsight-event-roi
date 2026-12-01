@@ -15,15 +15,15 @@ Node 22 or later. No npm dependencies. The data is gzipped and base64-encoded in
 
 ## What the page shows
 
-Five tabs. The first four read Touchpoint (the renamed Course object, 0-410) and Touchpoint Member (the renamed Service object, 0-162) records, Endsight's equivalent of Salesforce Campaigns and Campaign Members. Period and touchpoint type filters apply to all four.
+Five tabs: Overview, Touchpoints, Events, Engagement trend, Attribution. All but Events read Touchpoint (the renamed Course object, 0-410) and Touchpoint Member (the renamed Service object, 0-162) records, Endsight's equivalent of Salesforce Campaigns and Campaign Members. Period and touchpoint type filters apply to all of them.
 
-- **Overview:** engagements, contacts engaged, hard engagements and contacts, deals with a touch, attributed won MRR and open pipeline, event-credited won MRR, hard and soft engagements by month, top touchpoints
-- **Attribution:** first-touch, last-touch or linear credit for deals created in the period, counting engagements before the deal was created or before it closed (today if open), grouped by touchpoint, type, subtype, funnel stage or hard vs soft, with a side-by-side model comparison
-- **Touchpoints:** every touchpoint with funnel stage, hard flag, engagements, contacts, status mix, cost per contact and the deals it touched
-- **Engagement trend:** month on month by touchpoint type, hard vs soft with contacts engaged, and new contacts per month
+- **Overview:** engagements, contacts engaged, hot engagements and contacts, deals with a touch, attributed won MRR and open pipeline, event-credited won MRR, hot and warm engagements by month, top touchpoints
+- **Attribution:** first-touch, last-touch or linear credit for deals created in the period, counting engagements before the deal was created or before it closed (today if open), grouped by touchpoint, type, subtype, funnel stage, hot vs warm, source or source detail, with a side-by-side model comparison
+- **Touchpoints:** engagements by type and status, a by-source table, and every touchpoint with funnel stage, hot flag, engagements, contacts, cost per contact and the deals it touched
+- **Engagement trend:** month on month broken down by source, source detail, touchpoint type or touchpoint (chart plus a month matrix), hot vs warm with contacts engaged, and new contacts per month
 - **Events:** the original event ROI view, below
 
-Hard engagement = a member on a handraiser or bottom-of-funnel touchpoint, set per touchpoint in `touchpoints/config.json` (`funnelStage`, `handraiser`). Members from `excludeEmailDomains` (revopsglobal.com, endsight.net) are left out. The pull needs `crm.objects.services.read` and `crm.objects.courses.read` on the Endsight key; without them the touchpoint tabs show a notice and the Events tab still works.
+Hot engagement = a member on a handraiser or bottom-of-funnel touchpoint, set per touchpoint in `touchpoints/config.json` (`funnelStage`, `handraiser`); everything else is warm. Source and source detail come from the member's Engagement source and Engagement source detail. Members from `excludeEmailDomains` (revopsglobal.com, endsight.net) are left out. The pull needs `crm.objects.services.read` and `crm.objects.courses.read` on the Endsight key; without them the touchpoint tabs show a notice and the Events tab still works.
 
 ### Events tab
 

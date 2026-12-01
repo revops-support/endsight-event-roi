@@ -32,7 +32,7 @@
   a { color: var(--blue); text-decoration: none; }
   a:hover { text-decoration: underline; }
   a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px 48px; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 16px 48px; }
   header.top { background: var(--panel); border-bottom: 4px solid var(--yellow); }
   header.top .wrap:not(.tabs) { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding-top: 16px; padding-bottom: 16px; }
   .logo { height: 34px; width: auto; display: block; }
@@ -48,7 +48,7 @@
   select { font: inherit; font-weight: 400; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 32px 8px 10px; min-width: 180px; appearance: none;
     background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
     background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
-  .takeaway { font-size: 19px; font-weight: 300; line-height: 1.5; margin: 28px 0 8px; max-width: 72ch; }
+  .takeaway { font-size: 19px; font-weight: 300; line-height: 1.5; margin: 28px 0 8px; }
   .takeaway .nl { font-weight: 500; }
   .asof { font-size: 12px; color: var(--muted); }
   .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 36px 0 4px; }
@@ -56,7 +56,7 @@
   h2::before { content: ""; width: 4px; height: 18px; background: var(--blue); border-radius: 2px; }
   .hs-link { font-size: 13px; font-weight: 400; white-space: nowrap; }
   .hs-link::after { content: " \2197"; }
-  .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; max-width: 80ch; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; min-width: 0; }
@@ -147,7 +147,9 @@
   .toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 6px; }
   .toolbar select { min-width: 170px; }
   .vchart { height: 280px; }
-  .hard { display: inline-block; font-size: 11px; padding: 0 7px; border-radius: 999px; background: var(--blue); color: #fff; margin-left: 6px; vertical-align: 1px; }
+  .nw, .nw .subl { white-space: nowrap; }
+  #t-src-table th:nth-child(5), #t-src-table td:nth-child(5) { text-align: left; padding-left: 24px; }
+  .hard { display: inline-block; font-size: 11px; padding: 0 7px; border-radius: 999px; background: #C2410C; color: #fff; margin-left: 6px; vertical-align: 1px; }
   .funnel { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #EEF1F5; color: var(--muted); }
   .funnel.BOFU { background: #FFF6CC; color: #6B5600; }
   .approx { font-size: 11px; color: var(--muted); }
@@ -165,10 +167,10 @@
   </div>
   <nav class="wrap tabs" role="tablist" aria-label="Dashboard views">
     <button type="button" role="tab" id="tab-overview" aria-controls="p-overview" data-tab="overview">Overview</button>
-    <button type="button" role="tab" id="tab-attribution" aria-controls="p-attribution" data-tab="attribution">Attribution</button>
     <button type="button" role="tab" id="tab-touchpoints" aria-controls="p-touchpoints" data-tab="touchpoints">Touchpoints</button>
-    <button type="button" role="tab" id="tab-trend" aria-controls="p-trend" data-tab="trend">Engagement trend</button>
     <button type="button" role="tab" id="tab-events" aria-controls="p-events" data-tab="events">Events</button>
+    <button type="button" role="tab" id="tab-trend" aria-controls="p-trend" data-tab="trend">Engagement trend</button>
+    <button type="button" role="tab" id="tab-attribution" aria-controls="p-attribution" data-tab="attribution">Attribution</button>
   </nav>
 </header>
 
@@ -191,12 +193,20 @@
         <option value="create" selected>Before deal created</option>
         <option value="close">Before deal closed</option>
       </select></label>
+      <label for="breakdown" data-for="trend">Break down by<select id="breakdown">
+        <option value="source" selected>Source</option>
+        <option value="detail">Source detail</option>
+        <option value="type">Touchpoint type</option>
+        <option value="tp">Touchpoint</option>
+      </select></label>
       <label for="groupby" data-for="attribution">Group by<select id="groupby">
         <option value="tp" selected>Touchpoint</option>
         <option value="type">Type</option>
         <option value="subtype">Subtype</option>
         <option value="funnel">Funnel stage</option>
-        <option value="hard">Hard vs soft</option>
+        <option value="hard">Hot vs warm</option>
+        <option value="source">Source</option>
+        <option value="detail">Source detail</option>
       </select></label>
     </div>
     <div class="controls" id="ctl-ev" hidden>
@@ -219,8 +229,8 @@
     <div class="grid">
       <div class="card hero"><h3>Engagements</h3><div class="big" id="o-k-eng"></div><div class="note" id="o-k-eng-note"></div></div>
       <div class="card hero"><h3>Contacts engaged</h3><div class="big" id="o-k-con"></div><div class="note" id="o-k-con-note"></div></div>
-      <div class="card hero"><h3>Hard engagements</h3><div class="big" id="o-k-hard"></div><div class="note" id="o-k-hard-note"></div></div>
-      <div class="card hero"><h3>Contacts with a hard engagement</h3><div class="big" id="o-k-hardc"></div><div class="note" id="o-k-hardc-note"></div></div>
+      <div class="card hero"><h3>Hot engagements</h3><div class="big" id="o-k-hard"></div><div class="note" id="o-k-hard-note"></div></div>
+      <div class="card hero"><h3>Contacts with a hot engagement</h3><div class="big" id="o-k-hardc"></div><div class="note" id="o-k-hardc-note"></div></div>
     </div>
     <div class="sec-head"><h2>Return</h2></div>
     <p class="sub" id="o-ret-sub"></p>
@@ -232,9 +242,9 @@
     </div>
     <div class="grid2" style="margin-top:12px">
       <div class="card">
-        <h3><span>Hard and soft engagements by month</span></h3>
+        <h3><span>Hot and warm engagements by month</span></h3>
         <div class="legend" id="legend-o-trend"></div>
-        <div class="chart vchart" id="w-o-trend"><canvas id="c-o-trend" role="img" aria-label="Hard and soft engagements by month"></canvas></div>
+        <div class="chart vchart" id="w-o-trend"><canvas id="c-o-trend" role="img" aria-label="Hot and warm engagements by month"></canvas></div>
       </div>
       <div class="card">
         <h3><span>Top touchpoints by attributed won MRR</span></h3>
@@ -282,12 +292,22 @@
       <div class="card">
         <h3><span>Engagements by touchpoint type</span></h3>
         <div class="legend" id="legend-t-type"></div>
-        <div class="chart" id="w-t-type"><canvas id="c-t-type" role="img" aria-label="Engagements by touchpoint type, hard and soft"></canvas></div>
+        <div class="chart" id="w-t-type"><canvas id="c-t-type" role="img" aria-label="Engagements by touchpoint type, hot and warm"></canvas></div>
       </div>
       <div class="card">
         <h3><span>By status</span></h3>
         <div class="tablewrap"><table class="matrix"><thead><tr><th>Status</th><th>Engagements</th><th>Contacts</th><th>Approximate date</th></tr></thead><tbody id="t-t-status"></tbody></table></div>
       </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3><span>By source</span></h3>
+      <div class="tablewrap">
+        <table class="matrix" id="t-src-table">
+          <thead><tr><th>Source</th><th>Engagements</th><th>Contacts</th><th>Hot engagements</th><th>Top source detail</th><th>Deals touched</th><th>Won MRR touched</th><th>Open pipeline touched</th></tr></thead>
+          <tbody id="t-t-src"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="t-e-src" hidden>No engagements in this period yet.</div>
     </div>
     <div class="card" style="margin-top:12px">
       <div class="tablewrap">
@@ -303,19 +323,30 @@
   <section class="panel" id="p-trend" role="tabpanel" aria-labelledby="tab-trend" hidden>
     <p class="sub" id="r-sub" style="margin-top:24px"></p>
     <div class="card">
-      <h3><span>Engagements by month and type</span></h3>
+      <h3><span id="r-type-title">Engagements by month and source</span></h3>
       <div class="legend" id="legend-r-type"></div>
-      <div class="chart vchart" id="w-r-type"><canvas id="c-r-type" role="img" aria-label="Engagements by month and touchpoint type"></canvas></div>
+      <div class="chart vchart" id="w-r-type"><canvas id="c-r-type" role="img" aria-label="Engagements by month, broken down by the selected dimension"></canvas></div>
     </div>
     <div class="card" style="margin-top:12px">
-      <h3><span>Hard engagement by month</span></h3>
+      <h3><span id="r-mx-title">Source by month</span></h3>
+      <p class="sub" id="r-mx-sub"></p>
+      <div class="tablewrap">
+        <table class="matrix wide">
+          <thead id="r-mx-head"></thead>
+          <tbody id="r-mx-body"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="r-e-mx" hidden>No engagements in this period yet.</div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3><span>Hot engagement by month</span></h3>
       <div class="legend" id="legend-r-hard"></div>
-      <div class="chart vchart" id="w-r-hard"><canvas id="c-r-hard" role="img" aria-label="Hard and soft engagements by month with contacts engaged"></canvas></div>
+      <div class="chart vchart" id="w-r-hard"><canvas id="c-r-hard" role="img" aria-label="Hot and warm engagements by month with contacts engaged"></canvas></div>
     </div>
     <div class="card" style="margin-top:12px">
       <div class="tablewrap">
         <table class="matrix">
-          <thead><tr><th>Month</th><th>Engagements</th><th>Contacts</th><th>New contacts</th><th>Hard engagements</th><th>Hard contacts</th><th>Hard share</th></tr></thead>
+          <thead><tr><th>Month</th><th>Engagements</th><th>Contacts</th><th>New contacts</th><th>Hot engagements</th><th>Hot contacts</th><th>Hot share</th></tr></thead>
           <tbody id="r-t-month"></tbody>
         </table>
       </div>
@@ -498,7 +529,8 @@
       <dt>Touchpoint and member</dt><dd>A Touchpoint record is one campaign asset, like Salesforce's Campaign. A Touchpoint Member record is one contact engaging with it on one day, like a Campaign Member. Members come from the live workflows since November 24, 2026, and from the 2026 backfill before that.</dd>
       <dt>Engagement</dt><dd>One Touchpoint Member record, dated by its Engaged date (or its create date when that is blank). The period picker filters on that date.</dd>
       <dt>Approximate date</dt><dd>HubSpot Professional does not expose individual page views through the API, so backfilled page visits are one record per contact, page and month, dated to the 1st of the month (or the contact's create date if later). Monthly counts are exact for those rows; day-level order within a month is not.</dd>
-      <dt>Hard engagement</dt><dd>An engagement with a handraiser touchpoint (Let's Talk) or a bottom-of-funnel touchpoint (Let's Talk, MSP pricing, MSSP pricing). Everything else is soft. The funnel stage is set per touchpoint in the touchpoint config.</dd>
+      <dt>Hot engagement</dt><dd>An engagement with a handraiser touchpoint (Let's Talk) or a bottom-of-funnel touchpoint (Let's Talk, MSP pricing, MSSP pricing). Everything else is warm. The funnel stage is set per touchpoint in the touchpoint config.</dd>
+      <dt>Source and source detail</dt><dd>The Engagement source and Engagement source detail on each Touchpoint Member record. Live records copy the contact's latest source when the record is created; backfilled records use the contact's latest source as it stood on the engagement date. Source detail is HubSpot's drill-down 1 for that source: the search engine, the email, the referring site or the landing page.</dd>
       <dt>New contacts</dt><dd>Contacts whose first engagement with any touchpoint falls in that month.</dd>
       <dt>Deals in scope</dt><dd>Deals created in the period that have at least one associated contact with a Touchpoint Member record. Revenue is the deal amount, reported as MRR. Won MRR counts closed-won deals; open pipeline counts deals not yet closed.</dd>
       <dt>Touches counted</dt><dd>Before deal created: engagements on or before the deal's create date. Before deal closed: engagements on or before the close date, or today for open deals. Any associated contact's engagements count.</dd>
@@ -922,12 +954,12 @@ function start(DATA) {
 
   // ---------- Render ----------
   var eventSel = $('event'), daysSel = $('days');
-  function readHash() { var p = new URLSearchParams(location.hash.slice(1)); var o = {}; ['tab', 'event', 'days', 'period', 'type', 'model', 'win', 'group'].forEach(function (k) { o[k] = p.get(k); }); return o; }
+  function readHash() { var p = new URLSearchParams(location.hash.slice(1)); var o = {}; ['tab', 'event', 'days', 'period', 'type', 'model', 'win', 'group', 'bd'].forEach(function (k) { o[k] = p.get(k); }); return o; }
   function writeHash() {
     var p = new URLSearchParams();
     p.set('tab', tab);
     if (tab === 'events') { p.set('event', eventSel.value); p.set('days', daysSel.value); }
-    else { p.set('period', periodSel.value); if (typeSel.value) p.set('type', typeSel.value); p.set('model', modelSel.value); p.set('win', winSel.value); p.set('group', groupSel.value); }
+    else { p.set('period', periodSel.value); if (typeSel.value) p.set('type', typeSel.value); p.set('model', modelSel.value); p.set('win', winSel.value); p.set('group', groupSel.value); p.set('bd', bdSel.value); }
     history.replaceState(null, '', '#' + p.toString());
   }
 
@@ -1235,10 +1267,11 @@ function start(DATA) {
   var TP_TYPES = Object.keys(typeCount).sort(function (x, y) { return typeCount[y] - typeCount[x] || x.localeCompare(y); });
   var TYPE_PAL = ['#0055A5', '#FFD204', '#8FB3DB', '#003F7D', '#B8C2CF', '#C99A00', '#5B6676'];
   function typeColor(t) { return TYPE_PAL[Math.max(0, TP_TYPES.indexOf(t)) % TYPE_PAL.length]; }
-  var HARD_COLOR = '#0055A5', SOFT_COLOR = '#8FB3DB', LINE_COLOR = '#C99A00';
+  var HARD_COLOR = '#E8590C', SOFT_COLOR = '#FFC94D', LINE_COLOR = '#003F7D';
+  var CAT_PAL = ['#0055A5', '#E8590C', '#FFC94D', '#8FB3DB', '#2F9E77', '#7A5195', '#003F7D', '#C99A00', '#D6336C', '#5B6676'], OTHER_COLOR = '#C5CCD6';
   var SRC = {ORGANIC_SEARCH: 'Organic search', PAID_SEARCH: 'Paid search', EMAIL_MARKETING: 'Email marketing', SOCIAL_MEDIA: 'Organic social', PAID_SOCIAL: 'Paid social',
     REFERRALS: 'Referrals', DIRECT_TRAFFIC: 'Direct traffic', OTHER_CAMPAIGNS: 'Other campaigns', OFFLINE: 'Offline sources', AI_REFERRALS: 'AI referrals'};
-  function srcLabel(s) { return s ? SRC[s] || String(s).toLowerCase().replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }) : '—'; }
+  function srcLabel(s) { return s ? SRC[s] || String(s).toLowerCase().replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }) : 'No source'; }
   function tpKind(t) { return t.type + (t.subtype && t.subtype !== t.type ? ', ' + t.subtype : ''); }
   function shortName(t) { var n = String(t.name || ''); var i = n.indexOf(' | '); return (i > 0 ? n.slice(i + 3) : n).trim(); }
   var monthFmt = new Intl.DateTimeFormat('en-US', {month: 'short', year: 'numeric', timeZone: 'UTC'});
@@ -1249,10 +1282,11 @@ function start(DATA) {
   function won(d) { return d.isClosedWon ? (d.amount || 0) : 0; }
   function pipe(d) { return !d.isClosed ? (d.amount || 0) : 0; }
 
-  var periodSel = $('period'), typeSel = $('tptype'), modelSel = $('model'), winSel = $('window'), groupSel = $('groupby');
+  var bdSel = $('breakdown'), periodSel = $('period'), typeSel = $('tptype'), modelSel = $('model'), winSel = $('window'), groupSel = $('groupby');
   TP_TYPES.forEach(function (t) { typeSel.appendChild(new Option(t, t)); });
   var MODEL_LABEL = {first: 'first-touch', last: 'last-touch', linear: 'linear'};
-  var GROUP_LABEL = {tp: 'Touchpoint', type: 'Type', subtype: 'Subtype', funnel: 'Funnel stage', hard: 'Engagement'};
+  var GROUP_LABEL = {tp: 'Touchpoint', type: 'Type', subtype: 'Subtype', funnel: 'Funnel stage', hard: 'Engagement', source: 'Source', detail: 'Source detail'};
+  function detailKey(m) { return srcLabel(m.src) + ' / ' + (m.sd || 'No detail'); }
 
   function range() {
     var v = periodSel.value, start;
@@ -1287,8 +1321,10 @@ function start(DATA) {
     });
     return rows;
   }
-  function groupKey(t, by) {
-    return by === 'tp' ? t.id : by === 'type' ? t.type : by === 'subtype' ? (t.subtype || 'No subtype') : by === 'funnel' ? (t.funnel || 'Not set') : (isHard(t) ? 'Hard' : 'Soft');
+  function groupKey(t, by, m) {
+    if (by === 'source') return srcLabel(m && m.src);
+    if (by === 'detail') return detailKey(m || {});
+    return by === 'tp' ? t.id : by === 'type' ? t.type : by === 'subtype' ? (t.subtype || 'No subtype') : by === 'funnel' ? (t.funnel || 'Not set') : (isHard(t) ? 'Hot' : 'Warm');
   }
   function groupName(k, by) { return by === 'tp' ? (TPS[k] || {}).name || k : k; }
   function aggregate(rows, by) {
@@ -1297,7 +1333,7 @@ function start(DATA) {
       row.touches.forEach(function (m, i) {
         var t = TPS[m.tp];
         if (!row.w[i] || !typeOk(t)) return;
-        var k = groupKey(t, by);
+        var k = groupKey(t, by, m);
         var x = g[k] = g[k] || {key: k, touches: 0, credit: 0, won: 0, pipe: 0, deals: {}};
         x.touches++; x.credit += row.w[i]; x.won += row.w[i] * won(row.deal); x.pipe += row.w[i] * pipe(row.deal);
         var dd = x.deals[row.deal.id] = x.deals[row.deal.id] || {row: row, share: 0};
@@ -1307,6 +1343,7 @@ function start(DATA) {
     return g;
   }
   function groupCost(k, by) {
+    if (by === 'source' || by === 'detail') return null;
     var c = 0, any = false;
     TP_LIST.forEach(function (t) { if (typeOk(t) && groupKey(t, by) === k && t.cost != null) { c += Number(t.cost) || 0; any = true; } });
     return any ? c : null;
@@ -1414,8 +1451,8 @@ function start(DATA) {
 
     TDRILLS['o-eng'] = memberSpec('Engagements', r.label + ', ' + scope + '.', list);
     TDRILLS['o-con'] = contactsSpec('Contacts engaged', r.label + ', ' + scope + '.', list);
-    TDRILLS['o-hard'] = memberSpec('Hard engagements', 'Handraiser or bottom-of-funnel touchpoints, ' + r.label + '.', hard);
-    TDRILLS['o-hardc'] = contactsSpec('Contacts with a hard engagement', 'Handraiser or bottom-of-funnel touchpoints, ' + r.label + '.', hard);
+    TDRILLS['o-hard'] = memberSpec('Hot engagements', 'Handraiser or bottom-of-funnel touchpoints, ' + r.label + '.', hard);
+    TDRILLS['o-hardc'] = contactsSpec('Contacts with a hot engagement', 'Handraiser or bottom-of-funnel touchpoints, ' + r.label + '.', hard);
     put('o-k-eng', drill(int.format(list.length), 'o-eng'));
     $('o-k-eng-note').textContent = approx ? int.format(approx) + ' dated to the month (backfilled page visits)' : 'across ' + plural(nTp, 'touchpoint', 'touchpoints');
     put('o-k-con', drill(int.format(cons.length), 'o-con'));
@@ -1460,10 +1497,10 @@ function start(DATA) {
     var s = monthSeries(r, list);
     var hardD = s.months.map(function (k) { return s.by[k].filter(function (m) { return m.hard; }).length; });
     var softD = s.months.map(function (k) { return s.by[k].filter(function (m) { return !m.hard; }).length; });
-    legend('legend-o-trend', [['Hard', HARD_COLOR], ['Soft', SOFT_COLOR]]);
-    colChart('o-trend', s.months.map(fmtMonth), [{label: 'Hard', data: hardD, color: HARD_COLOR}, {label: 'Soft', data: softD, color: SOFT_COLOR}], function (di, j) {
+    legend('legend-o-trend', [['Hot', HARD_COLOR], ['Warm', SOFT_COLOR]]);
+    colChart('o-trend', s.months.map(fmtMonth), [{label: 'Hot', data: hardD, color: HARD_COLOR}, {label: 'Warm', data: softD, color: SOFT_COLOR}], function (di, j) {
       var k = s.months[j], hardPick = di === 0;
-      openDrill(memberSpec((hardPick ? 'Hard' : 'Soft') + ' engagements, ' + fmtMonth(k), scope + '.', s.by[k].filter(function (m) { return m.hard === hardPick; })));
+      openDrill(memberSpec((hardPick ? 'Hot' : 'Warm') + ' engagements, ' + fmtMonth(k), scope + '.', s.by[k].filter(function (m) { return m.hard === hardPick; })));
     });
 
     // Top touchpoints
@@ -1476,7 +1513,7 @@ function start(DATA) {
       TDRILLS[key + '-c'] = contactsSpec(t.name, 'Contacts engaged ' + r.label + '.', tl, hs);
       TDRILLS[key + '-w'] = dealAttrSpec(t.name + ': won MRR', aSub, items.filter(function (d) { return d.row.deal.isClosedWon; }), hit, hs);
       TDRILLS[key + '-p'] = dealAttrSpec(t.name + ': open pipeline', aSub, items.filter(function (d) { return !d.row.deal.isClosed; }), hit, hs);
-      var name = tpLink(t); if (isHard(t)) name.appendChild(el('span', 'hard', 'Hard'));
+      var name = tpLink(t); if (isHard(t)) name.appendChild(el('span', 'hard', 'Hot'));
       return [{node: name, sub: tpKind(t)}, {node: drill(int.format(uniq(tl, function (m) { return m.c; }).length), key + '-c')},
         {node: drill(money.format(x.won), key + '-w')}, {node: drill(money.format(x.pipe), key + '-p')}];
     }));
@@ -1487,7 +1524,7 @@ function start(DATA) {
     takeaway.replaceChildren(
       document.createTextNode(r.label + ', '), drill(plural(cons.length, 'contact', 'contacts'), 'o-con'), document.createTextNode(' engaged '),
       drill(plural(list.length, 'time', 'times'), 'o-eng'), document.createTextNode(' across ' + plural(nTp, 'touchpoint', 'touchpoints') + '; '),
-      drill(int.format(hard.length), 'o-hard'), document.createTextNode(' of those were hard engagements. Under ' + MODEL_LABEL[model] + ' attribution, touchpoints account for '),
+      drill(int.format(hard.length), 'o-hard'), document.createTextNode(' of those were hot engagements. Under ' + MODEL_LABEL[model] + ' attribution, touchpoints account for '),
       drill(money.format(wonT) + ' won MRR', 'o-won'), document.createTextNode(' and '), drill(money.format(pipeT) + ' open pipeline', 'o-pipe'), document.createTextNode('.'));
   }
 
@@ -1537,14 +1574,14 @@ function start(DATA) {
     $('a-cmp-col').textContent = GROUP_LABEL[by];
     var trs = keys.map(function (k) {
       var x = g[k], key = 'a-g-' + k, cost = groupCost(k, by);
-      var hit = function (m, i, row) { return row.w[i] > 0 && typeOk(TPS[m.tp]) && groupKey(TPS[m.tp], by) === k; };
+      var hit = function (m, i, row) { return row.w[i] > 0 && typeOk(TPS[m.tp]) && groupKey(TPS[m.tp], by, m) === k; };
       var items = Object.keys(x.deals).map(function (id) { return x.deals[id]; });
       var nm = groupName(k, by), hs = by === 'tp' ? {url: link.record('0-410', k), label: 'Touchpoint in HubSpot'} : null;
       TDRILLS[key + '-d'] = dealAttrSpec(nm + ': credited deals', aSub, items, hit, hs);
       TDRILLS[key + '-w'] = dealAttrSpec(nm + ': won MRR', aSub, items.filter(function (d) { return d.row.deal.isClosedWon; }), hit, hs);
       TDRILLS[key + '-p'] = dealAttrSpec(nm + ': open pipeline', aSub, items.filter(function (d) { return !d.row.deal.isClosed; }), hit, hs);
       var name;
-      if (by === 'tp') { var t = TPS[k]; name = {node: tpLink(t), sub: tpKind(t)}; if (isHard(t)) name.node.appendChild(el('span', 'hard', 'Hard')); }
+      if (by === 'tp') { var t = TPS[k]; name = {node: tpLink(t), sub: tpKind(t)}; if (isHard(t)) name.node.appendChild(el('span', 'hard', 'Hot')); }
       else name = {text: nm};
       return [name, {node: drill(int.format(x.touches), key + '-d')}, {node: drill(dec.format(x.credit), key + '-d')},
         {node: drill(money.format(x.won), key + '-w')}, {node: drill(money.format(x.pipe), key + '-p')},
@@ -1564,7 +1601,7 @@ function start(DATA) {
       return [{text: nm}].concat(models.map(function (mo) {
         var x = G[mo][k], key = 'a-c-' + mo + '-' + k;
         if (!x) return {text: '—', num: true};
-        var hit = function (m, i, row) { return row.w[i] > 0 && typeOk(TPS[m.tp]) && groupKey(TPS[m.tp], by) === k; };
+        var hit = function (m, i, row) { return row.w[i] > 0 && typeOk(TPS[m.tp]) && groupKey(TPS[m.tp], by, m) === k; };
         TDRILLS[key] = dealAttrSpec(nm + ', ' + MODEL_LABEL[mo] + ' attribution', 'Deals created ' + r.label + ', engagements ' + winTxt + '.', Object.keys(x.deals).map(function (id) { return x.deals[id]; }), hit);
         return {node: drill(money.format(x.won), key), sub: money.format(x.pipe) + ' pipeline'};
       }));
@@ -1590,11 +1627,11 @@ function start(DATA) {
     var types = TP_TYPES.filter(function (t) { return !typeSel.value || t === typeSel.value; });
     var byType = {};
     types.forEach(function (t) { byType[t] = list.filter(function (m) { return TPS[m.tp].type === t; }); });
-    legend('legend-t-type', [['Hard', HARD_COLOR], ['Soft', SOFT_COLOR]]);
+    legend('legend-t-type', [['Hot', HARD_COLOR], ['Warm', SOFT_COLOR]]);
     barChart('t-type', types, [
-      {label: 'Hard', data: types.map(function (t) { return byType[t].filter(function (m) { return m.hard; }).length; }), color: HARD_COLOR},
-      {label: 'Soft', data: types.map(function (t) { return byType[t].filter(function (m) { return !m.hard; }).length; }), color: SOFT_COLOR}],
-      {stacked: true, onPick: function (di, j) { var t = types[j], h = di === 0; openDrill(memberSpec((h ? 'Hard' : 'Soft') + ' engagements: ' + t, r.label + '.', byType[t].filter(function (m) { return m.hard === h; }))); }});
+      {label: 'Hot', data: types.map(function (t) { return byType[t].filter(function (m) { return m.hard; }).length; }), color: HARD_COLOR},
+      {label: 'Warm', data: types.map(function (t) { return byType[t].filter(function (m) { return !m.hard; }).length; }), color: SOFT_COLOR}],
+      {stacked: true, onPick: function (di, j) { var t = types[j], h = di === 0; openDrill(memberSpec((h ? 'Hot' : 'Warm') + ' engagements: ' + t, r.label + '.', byType[t].filter(function (m) { return m.hard === h; }))); }});
     // Status table
     var statuses = uniq(list, function (m) { return m.s || 'No status'; }).sort(function (x, y) { var i = STATUS_ORDER.indexOf(x), j = STATUS_ORDER.indexOf(y); return (i < 0 ? 9 : i) - (j < 0 ? 9 : j) || x.localeCompare(y); });
     var st = statuses.map(function (s) {
@@ -1608,6 +1645,33 @@ function start(DATA) {
 
     // Touchpoint table
     var rows = attribute(r, 'linear', 'close');
+    // By source
+    var srcs = {};
+    list.forEach(function (m) { var k = srcLabel(m.src); (srcs[k] = srcs[k] || []).push(m); });
+    var srcKeys = Object.keys(srcs).sort(function (x, y) { return srcs[y].length - srcs[x].length || x.localeCompare(y); });
+    var dsSub = 'Deals created ' + r.label + ' with an engagement from this source before the deal closed (today if open). Full deal value.';
+    fillTable('t-t-src', srcKeys.map(function (k, i) {
+      var l = srcs[k], hot = l.filter(function (m) { return m.hard; }), key = 't-src-' + i;
+      var ds = rows.filter(function (row) { return row.touches.some(function (m) { return typeOk(TPS[m.tp]) && srcLabel(m.src) === k; }); });
+      var hit = function (m) { return srcLabel(m.src) === k; };
+      var full = function (x) { return x.map(function (row) { return {row: row, share: 1}; }); };
+      var det = {};
+      l.forEach(function (m) { var d = m.sd || 'No detail'; det[d] = (det[d] || 0) + 1; });
+      var topD = Object.keys(det).sort(function (x, y) { return det[y] - det[x]; })[0];
+      TDRILLS[key + '-e'] = memberSpec(k, r.label + ', ' + scope + '.', l);
+      TDRILLS[key + '-c'] = contactsSpec(k, 'Contacts engaged ' + r.label + '.', l);
+      TDRILLS[key + '-h'] = memberSpec(k + ': hot engagements', r.label + '.', hot);
+      TDRILLS[key + '-td'] = memberSpec(k + ' / ' + topD, r.label + '.', l.filter(function (m) { return (m.sd || 'No detail') === topD; }));
+      TDRILLS[key + '-d'] = dealAttrSpec(k + ': deals touched', dsSub, full(ds), hit);
+      TDRILLS[key + '-w'] = dealAttrSpec(k + ': won deals touched', dsSub, full(ds.filter(function (row) { return row.deal.isClosedWon; })), hit);
+      TDRILLS[key + '-p'] = dealAttrSpec(k + ': open deals touched', dsSub, full(ds.filter(function (row) { return !row.deal.isClosed; })), hit);
+      var td = el('span'); td.appendChild(drill(int.format(det[topD]), key + '-td')); td.append(' ' + topD);
+      return [{text: k, sub: plural(Object.keys(det).length, 'detail', 'details')}, {node: drill(int.format(l.length), key + '-e')}, {node: drill(int.format(uniq(l, function (m) { return m.c; }).length), key + '-c')},
+        {node: drill(int.format(hot.length), key + '-h')}, {node: td}, {node: drill(int.format(ds.length), key + '-d')},
+        {node: drill(money.format(sumBy(ds, function (row) { return won(row.deal); })), key + '-w')}, {node: drill(money.format(sumBy(ds, function (row) { return pipe(row.deal); })), key + '-p')}];
+    }));
+    showTable('t-t-src', 't-e-src', srcKeys.length);
+
     var tps = TP_LIST.filter(typeOk).map(function (t) {
       var l = list.filter(function (m) { return m.tp === t.id; });
       var ds = rows.filter(function (row) { return row.touches.some(function (m) { return m.tp === t.id; }); });
@@ -1623,7 +1687,7 @@ function start(DATA) {
       TDRILLS[key + '-d'] = dealAttrSpec(t.name + ': deals touched', hsSub, full(x.ds), hit, hs);
       TDRILLS[key + '-w'] = dealAttrSpec(t.name + ': won deals touched', hsSub, full(x.ds.filter(function (row) { return row.deal.isClosedWon; })), hit, hs);
       TDRILLS[key + '-p'] = dealAttrSpec(t.name + ': open deals touched', hsSub, full(x.ds.filter(function (row) { return !row.deal.isClosed; })), hit, hs);
-      var name = tpLink(t); if (isHard(t)) name.appendChild(el('span', 'hard', 'Hard'));
+      var name = tpLink(t); if (isHard(t)) name.appendChild(el('span', 'hard', 'Hot'));
       var cost = t.cost == null ? null : Number(t.cost);
       return [{node: name, sub: tpKind(t)}, {node: t.funnel ? pill(t.funnel, 'funnel ' + t.funnel) : el('span', null, '—')},
         {node: drill(int.format(x.l.length), key + '-e')}, {node: drill(int.format(x.c), key + '-c')},
@@ -1639,21 +1703,62 @@ function start(DATA) {
     var list = periodMembers(r), s = monthSeries(r, list);
     var scope = typeSel.value ? typeSel.value + ' touchpoints' : 'all touchpoints';
     $('r-sub').textContent = r.label + ', ' + scope + '. Backfilled page visits are dated to the 1st of their month, so monthly counts are exact. Click a bar, point or number for the records behind it.';
-    var types = TP_TYPES.filter(function (t) { return !typeSel.value || t === typeSel.value; });
-    legend('legend-r-type', types.map(function (t) { return [t, typeColor(t)]; }));
-    colChart('r-type', s.months.map(fmtMonth), types.map(function (t) {
-      return {label: t, color: typeColor(t), data: s.months.map(function (k) { return s.by[k].filter(function (m) { return TPS[m.tp].type === t; }).length; })};
-    }), function (di, j) { var t = types[di], k = s.months[j]; openDrill(memberSpec(t + ', ' + fmtMonth(k), 'Engagements in the month.', s.by[k].filter(function (m) { return TPS[m.tp].type === t; }))); });
+    // Breakdown by the selected dimension: chart (top 8 + Other) and a month-by-month matrix (top 20 + Other).
+    var bd = bdSel.value, BD_LABEL = {source: 'source', detail: 'source detail', type: 'touchpoint type', tp: 'touchpoint'};
+    var dimOf = function (m) { return bd === 'source' ? srcLabel(m.src) : bd === 'detail' ? detailKey(m) : bd === 'type' ? TPS[m.tp].type : TPS[m.tp].name; };
+    var tally = {};
+    list.forEach(function (m) { var k = dimOf(m); tally[k] = (tally[k] || 0) + 1; });
+    var keys = Object.keys(tally).sort(function (x, y) { return tally[y] - tally[x] || x.localeCompare(y); });
+    var colorOf = function (k, i) { return bd === 'type' ? typeColor(k) : CAT_PAL[i % CAT_PAL.length]; };
+    var top = keys.slice(0, 8), topSet = {};
+    top.forEach(function (k) { topSet[k] = 1; });
+    var series = top.map(function (k, i) { return {key: k, label: k, color: colorOf(k, i), pick: function (m) { return dimOf(m) === k; }}; });
+    if (keys.length > top.length) series.push({key: '__other', label: 'Other (' + (keys.length - top.length) + ')', color: OTHER_COLOR, pick: function (m) { return !topSet[dimOf(m)]; }});
+    $('r-type-title').textContent = 'Engagements by month and ' + BD_LABEL[bd];
+    legend('legend-r-type', series.map(function (x) { return [x.label, x.color]; }));
+    colChart('r-type', s.months.map(fmtMonth), series.map(function (x) {
+      return {label: x.label, color: x.color, data: s.months.map(function (k) { return s.by[k].filter(x.pick).length; })};
+    }), function (di, j) { var x = series[di], k = s.months[j]; openDrill(memberSpec(x.label + ', ' + fmtMonth(k), 'Engagements in the month, ' + scope + '.', s.by[k].filter(x.pick))); });
+
+    var rowsK = keys.slice(0, 20), rowSet = {};
+    rowsK.forEach(function (k) { rowSet[k] = 1; });
+    var mrows = rowsK.map(function (k) { return {label: k, pick: function (m) { return dimOf(m) === k; }}; });
+    if (keys.length > rowsK.length) mrows.push({label: 'Other (' + (keys.length - rowsK.length) + ')', pick: function (m) { return !rowSet[dimOf(m)]; }});
+    $('r-mx-title').textContent = BD_LABEL[bd].replace(/^./, function (c) { return c.toUpperCase(); }) + ' by month';
+    $('r-mx-sub').textContent = 'Engagements per month' + (keys.length > 20 ? ', top 20 by volume' : '') + '. The line under each total is hot engagements. Click any number for the records behind it.';
+    var hr = el('tr');
+    [BD_LABEL[bd].replace(/^./, function (c) { return c.toUpperCase(); })].concat(s.months.map(fmtMonth), ['Total']).forEach(function (h) { hr.appendChild(el('th', null, h)); });
+    $('r-mx-head').replaceChildren(hr);
+    var mxRows = mrows.map(function (x, i) {
+      var all = list.filter(x.pick), hot = all.filter(function (m) { return m.hard; });
+      var label = x.label, sub = null;
+      if (bd === 'detail' && label.indexOf(' / ') > 0) { sub = label.slice(0, label.indexOf(' / ')); label = label.slice(label.indexOf(' / ') + 3); }
+      var cells = [{text: label, sub: sub}];
+      s.months.forEach(function (k, j) {
+        var l = s.by[k].filter(x.pick), key = 'r-mx-' + i + '-' + j;
+        TDRILLS[key] = memberSpec(x.label + ', ' + fmtMonth(k), scope + '.', l);
+        cells.push(l.length ? {node: drill(int.format(l.length), key)} : {text: '·'});
+      });
+      TDRILLS['r-mx-' + i + '-t'] = memberSpec(x.label, r.label + ', ' + scope + '.', all);
+      TDRILLS['r-mx-' + i + '-h'] = memberSpec(x.label + ': hot engagements', r.label + ', ' + scope + '.', hot);
+      var tot = drill(int.format(all.length), 'r-mx-' + i + '-t'), hn = el('span', 'subl');
+      hn.appendChild(drill(int.format(hot.length) + ' hot', 'r-mx-' + i + '-h'));
+      var wrapN = el('span', 'nw'); wrapN.appendChild(tot); wrapN.appendChild(hn);
+      cells.push({node: wrapN});
+      return cells;
+    });
+    fillTable('r-mx-body', mxRows);
+    showTable('r-mx-body', 'r-e-mx', mxRows.length);
 
     var hardD = s.months.map(function (k) { return s.by[k].filter(function (m) { return m.hard; }).length; });
     var softD = s.months.map(function (k) { return s.by[k].filter(function (m) { return !m.hard; }).length; });
     var conD = s.months.map(function (k) { return uniq(s.by[k], function (m) { return m.c; }).length; });
-    legend('legend-r-hard', [['Hard', HARD_COLOR], ['Soft', SOFT_COLOR], ['Contacts engaged', LINE_COLOR]]);
-    colChart('r-hard', s.months.map(fmtMonth), [{label: 'Hard', data: hardD, color: HARD_COLOR}, {label: 'Soft', data: softD, color: SOFT_COLOR}, {label: 'Contacts engaged', data: conD, color: LINE_COLOR, line: true}],
+    legend('legend-r-hard', [['Hot', HARD_COLOR], ['Warm', SOFT_COLOR], ['Contacts engaged', LINE_COLOR]]);
+    colChart('r-hard', s.months.map(fmtMonth), [{label: 'Hot', data: hardD, color: HARD_COLOR}, {label: 'Warm', data: softD, color: SOFT_COLOR}, {label: 'Contacts engaged', data: conD, color: LINE_COLOR, line: true}],
       function (di, j) {
         var k = s.months[j];
         if (di === 2) openDrill(contactsSpec('Contacts engaged, ' + fmtMonth(k), scope + '.', s.by[k]));
-        else openDrill(memberSpec((di === 0 ? 'Hard' : 'Soft') + ' engagements, ' + fmtMonth(k), scope + '.', s.by[k].filter(function (m) { return m.hard === (di === 0); })));
+        else openDrill(memberSpec((di === 0 ? 'Hot' : 'Warm') + ' engagements, ' + fmtMonth(k), scope + '.', s.by[k].filter(function (m) { return m.hard === (di === 0); })));
       });
 
     var trs = s.months.slice().reverse().map(function (k) {
@@ -1662,8 +1767,8 @@ function start(DATA) {
       TDRILLS[key + '-e'] = memberSpec('Engagements, ' + fmtMonth(k), scope + '.', l);
       TDRILLS[key + '-c'] = contactsSpec('Contacts engaged, ' + fmtMonth(k), scope + '.', l);
       TDRILLS[key + '-n'] = contactsSpec('New contacts, ' + fmtMonth(k), 'First engagement with ' + scope + ' in this month.', nw);
-      TDRILLS[key + '-h'] = memberSpec('Hard engagements, ' + fmtMonth(k), scope + '.', h);
-      TDRILLS[key + '-hc'] = contactsSpec('Contacts with a hard engagement, ' + fmtMonth(k), scope + '.', h);
+      TDRILLS[key + '-h'] = memberSpec('Hot engagements, ' + fmtMonth(k), scope + '.', h);
+      TDRILLS[key + '-hc'] = contactsSpec('Contacts with a hot engagement, ' + fmtMonth(k), scope + '.', h);
       return [{text: fmtMonth(k)}, {node: drill(int.format(l.length), key + '-e')}, {node: drill(int.format(uniq(l, function (m) { return m.c; }).length), key + '-c')},
         {node: drill(int.format(uniq(nw, function (m) { return m.c; }).length), key + '-n')}, {node: drill(int.format(h.length), key + '-h')},
         {node: drill(int.format(uniq(h, function (m) { return m.c; }).length), key + '-hc')}, {text: pct(h.length, l.length)}];
@@ -1671,8 +1776,8 @@ function start(DATA) {
     var H = list.filter(function (m) { return m.hard; });
     TDRILLS['r-all-e'] = memberSpec('Engagements', r.label + ', ' + scope + '.', list);
     TDRILLS['r-all-c'] = contactsSpec('Contacts engaged', r.label + ', ' + scope + '.', list);
-    TDRILLS['r-all-h'] = memberSpec('Hard engagements', r.label + ', ' + scope + '.', H);
-    TDRILLS['r-all-hc'] = contactsSpec('Contacts with a hard engagement', r.label + ', ' + scope + '.', H);
+    TDRILLS['r-all-h'] = memberSpec('Hot engagements', r.label + ', ' + scope + '.', H);
+    TDRILLS['r-all-hc'] = contactsSpec('Contacts with a hot engagement', r.label + ', ' + scope + '.', H);
     var newAll = list.filter(function (m) { return s.first[m.c] >= r.start.slice(0, 7); });
     TDRILLS['r-all-n'] = contactsSpec('New contacts', 'First engagement with ' + scope + ' in the period.', newAll);
     if (list.length) trs.push({cls: 'total', cells: [{text: 'Period'}, {node: drill(int.format(list.length), 'r-all-e')}, {node: drill(int.format(uniq(list, function (m) { return m.c; }).length), 'r-all-c')},
@@ -1695,7 +1800,7 @@ function start(DATA) {
   }
 
   // ---------- Tabs and state ----------
-  var TABS = ['overview', 'attribution', 'touchpoints', 'trend', 'events'];
+  var TABS = ['overview', 'touchpoints', 'events', 'trend', 'attribution'];
   var tab = 'overview';
   function setTab(name, focus) {
     tab = TABS.indexOf(name) >= 0 ? name : 'overview';
@@ -1718,10 +1823,10 @@ function start(DATA) {
   if (h.event && events.some(function (e) { return e.id === h.event; })) eventSel.value = h.event;
   if (h.days && ['30', '60', '90', '180'].indexOf(h.days) >= 0) daysSel.value = h.days;
   function setSel(sel, v) { if (v != null && Array.prototype.some.call(sel.options, function (o) { return o.value === v; })) sel.value = v; }
-  setSel(periodSel, h.period); setSel(typeSel, h.type); setSel(modelSel, h.model); setSel(winSel, h.win); setSel(groupSel, h.group);
+  setSel(periodSel, h.period); setSel(typeSel, h.type); setSel(modelSel, h.model); setSel(winSel, h.win); setSel(groupSel, h.group); setSel(bdSel, h.bd);
   eventSel.addEventListener('change', function () { writeHash(); render(); });
   daysSel.addEventListener('change', function () { writeHash(); render(); });
-  [periodSel, typeSel, modelSel, winSel, groupSel].forEach(function (x) { x.addEventListener('change', function () { writeHash(); renderTP(tab); }); });
+  [periodSel, typeSel, modelSel, winSel, groupSel, bdSel].forEach(function (x) { x.addEventListener('change', function () { writeHash(); renderTP(tab); }); });
   TABS.forEach(function (t, i) {
     var b = $('tab-' + t);
     b.addEventListener('click', function () { setTab(t); });
