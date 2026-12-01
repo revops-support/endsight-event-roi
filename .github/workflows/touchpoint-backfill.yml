@@ -1,0 +1,37 @@
+name: Touchpoint backfill pull
+
+# One-off, run by hand. Pulls 2026 page views and form fills for every touchpoint in
+# touchpoints/config.json and writes a review sheet. It reads HubSpot only; it creates nothing.
+# The output holds contact data, so it is kept as a short-lived run artifact, never committed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: 'Start date (YYYY-MM-DD)'
+        default: '2026-01-01'
+        required: true
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Pull touchpoint engagements from Endsight HubSpot
+        run: node scripts/touchpoint-backfill.mjs
+        env:
+          HUBSPOT_TOKEN: ${{ secrets.ENDSIGHT_HUBSPOT_TOKEN }}
+          SINCE: ${{ inputs.since }}
+          OUT_DIR: out
+      - name: Save the review sheet
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: touchpoint-backfill
+          path: out/
+          retention-days: 3
+          if-no-files-found: warn

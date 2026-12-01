@@ -1,0 +1,327 @@
+{
+  "_note": "Touchpoints from the Endsight Touchpoint Index sheet. Matchers are filled from each workflow's enrollment trigger when the workflow API is readable; the sheet's page title or form keywords are the fallback.",
+  "since": "2026-01-01",
+  "dedupe": "contact+touchpoint+day",
+  "sourceLagMinutes": 30,
+  "memberPipeline": "ba9cdbd6-e220-45b2-a5a2-d67ebdcbade6",
+  "memberStage": "8e2b21d0-7a90-4968-8f8c-a8525cc49c70",
+  "touchpoints": [
+    {
+      "touchpointId": "609271792434",
+      "name": "Form | Let's Talk",
+      "workflowId": "1929920163",
+      "kind": "form",
+      "memberStatus": "Filled Out Form",
+      "sheetReference": "https://get.endsight.net/lets-talk",
+      "match": {
+        "formIds": [],
+        "formNameKeywords": [
+          "let's talk",
+          "lets talk",
+          "lets-talk"
+        ]
+      }
+    },
+    {
+      "touchpointId": "609271796885",
+      "name": "Web Content | MSP Packaging & Pricing ",
+      "workflowId": "1934716783",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "Packaging and Pricing - Endsight",
+      "match": {
+        "pageTitles": [
+          "Packaging and Pricing - Endsight"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609241488277",
+      "name": "Web Content | MSSP Packaging & Pricing",
+      "workflowId": "1934796938",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "Packaging and Pricing (MSSP)",
+      "match": {
+        "pageTitles": [
+          "Packaging and Pricing (MSSP)"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609271919257",
+      "name": "Web Content | Why Choose Endsight",
+      "workflowId": "1934716555",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "Why Choose the Team at Endsight",
+      "match": {
+        "pageTitles": [
+          "Why Choose the Team at Endsight"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609272104990",
+      "name": "Form | AI Office Hours",
+      "workflowId": "1934796694",
+      "kind": "form",
+      "memberStatus": "Registered",
+      "sheetReference": "AI Office Hours",
+      "match": {
+        "formIds": [],
+        "formNameKeywords": [
+          "ai office hours"
+        ]
+      }
+    },
+    {
+      "touchpointId": "609272043896",
+      "name": "Form | Cybersecurity Office Hours",
+      "workflowId": "1934796864",
+      "kind": "form",
+      "memberStatus": "Registered",
+      "sheetReference": "Cybersecurity Office Hours",
+      "match": {
+        "formIds": [],
+        "formNameKeywords": [
+          "security office hours",
+          "cybersecurity office hours"
+        ]
+      }
+    },
+    {
+      "touchpointId": "609271797011",
+      "name": "Form | Cybersecurity Training",
+      "workflowId": "1934796973",
+      "kind": "form",
+      "memberStatus": "Registered",
+      "sheetReference": "Cybersecurity Fundamentals Training",
+      "match": {
+        "formIds": [],
+        "formNameKeywords": [
+          "cybersecurity training",
+          "cybersecurity fundamentals",
+          "cyber training",
+          "end-user cybersecurity"
+        ]
+      }
+    },
+    {
+      "touchpointId": "609271857957",
+      "name": "Web Content | MSSP",
+      "workflowId": "1934716458",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "Cybersecurity Consulting",
+      "match": {
+        "pageTitles": [
+          "Cybersecurity Consulting"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609272043899",
+      "name": "Web Content | AI",
+      "workflowId": "1934716743",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "AI Consulting, Deployment & Training | Endsight",
+      "match": {
+        "pageTitles": [
+          "AI Consulting, Deployment & Training | Endsight"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609272043902",
+      "name": "Web Content | Architecture Service Page",
+      "workflowId": "1934716748",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "IT Support for Architecture Firms | Endsight",
+      "match": {
+        "pageTitles": [
+          "IT Support for Architecture Firms | Endsight"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609272043904",
+      "name": "Web Content | Construction Service Page",
+      "workflowId": "1934716819",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "Reliable IT Support for Construction Companies | Endsight",
+      "match": {
+        "pageTitles": [
+          "Reliable IT Support for Construction Companies | Endsight"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609272043907",
+      "name": "Web Content | Legal Service Page",
+      "workflowId": "1934796710",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "Managed IT Services for Law Firms",
+      "match": {
+        "pageTitles": [
+          "Managed IT Services for Law Firms"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609271797018",
+      "name": "Web Content | Nonprofit Service Page",
+      "workflowId": "1934716694",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "IT Support for Nonprofits | Managed IT Services | Endsight",
+      "match": {
+        "pageTitles": [
+          "IT Support for Nonprofits | Managed IT Services | Endsight"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609241488294",
+      "name": "Web Content | Finance Service Page",
+      "workflowId": "1934716580",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "IT Services for Finance | Endsight",
+      "match": {
+        "pageTitles": [
+          "IT Services for Finance | Endsight"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609241550373",
+      "name": "Web Content | Wine Service Page",
+      "workflowId": "1934716757",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "Winery IT Support & AI | Napa, Sonoma, Bay Area | Endsight",
+      "match": {
+        "pageTitles": [
+          "Winery IT Support & AI | Napa, Sonoma, Bay Area | Endsight"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609271919288",
+      "name": "Web Content | Bay Area Service Page",
+      "workflowId": "1934716968",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "IT Support Services Bay Area | Endsight",
+      "match": {
+        "pageTitles": [
+          "IT Support Services Bay Area | Endsight"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609271919289",
+      "name": "Web Content | Napa Service Page",
+      "workflowId": "1934716971",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "Napa Valley IT Support | Fast, Reliable Outsourced IT Support Services",
+      "match": {
+        "pageTitles": [
+          "Napa Valley IT Support | Fast, Reliable Outsourced IT Support Services"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609272105012",
+      "name": "Web Content | Orange County Service Page",
+      "workflowId": "1934716765",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "Managed IT Services Orange County | Endsight",
+      "match": {
+        "pageTitles": [
+          "Managed IT Services Orange County | Endsight"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609271797033",
+      "name": "Web Content | Sacramento Service Page",
+      "workflowId": "1934716702",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "Outsourced IT Sacramento | Endsight",
+      "match": {
+        "pageTitles": [
+          "Outsourced IT Sacramento | Endsight"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609271857983",
+      "name": "Web Content | San Diego Service Page",
+      "workflowId": "1934716767",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "Managed IT Services San Diego | Endsight",
+      "match": {
+        "pageTitles": [
+          "Managed IT Services San Diego | Endsight"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    },
+    {
+      "touchpointId": "609241488302",
+      "name": "Web Content | Hawaiian Law Firms",
+      "workflowId": "1934797104",
+      "kind": "page",
+      "memberStatus": "Visited Page",
+      "sheetReference": "Managed IT Services for Hawaiian Law Firms",
+      "match": {
+        "pageTitles": [
+          "Managed IT Services for Hawaiian Law Firms"
+        ],
+        "urls": [],
+        "pageIds": []
+      }
+    }
+  ]
+}
