@@ -1,6 +1,6 @@
-# Endsight Event ROI
+# Endsight Marketing Campaign ROI
 
-A standalone event ROI page for Endsight, rebuilt daily from Endsight's HubSpot. The page is one HTML file with the day's data written into it, so there is no API token or separate data URL in the browser.
+A standalone marketing campaign ROI page for Endsight (formerly the Event ROI page, same URL and template), rebuilt daily from Endsight's HubSpot. The page is one HTML file with the day's data written into it, so there is no API token or separate data URL in the browser.
 
 ```
 scripts/fetch-data.mjs      Endsight HubSpot  ->  data/data.json
@@ -14,6 +14,18 @@ cloudflare-worker/worker.js  Cloudflare Worker behind the page's Refresh data bu
 Node 22 or later. No npm dependencies. The data is gzipped and base64-encoded into the page, and on HubSpot it is split into partials of about 1 MB each, because HubSpot rejects coded files over 1.5 MiB. The browser unpacks it on load (any current Chrome, Edge, Safari or Firefox). Each publish uploads new partials, then the template that includes them, then deletes the previous partials, so a visitor never sees half of one run and half of another. Deals that closed before the earliest event date, and meetings created before it, are dropped because no event can credit them. The page loads Chart.js from jsDelivr and Lexend Deca from Google Fonts.
 
 ## What the page shows
+
+Five tabs. The first four read Touchpoint (the renamed Course object, 0-410) and Touchpoint Member (the renamed Service object, 0-162) records, Endsight's equivalent of Salesforce Campaigns and Campaign Members. Period and touchpoint type filters apply to all four.
+
+- **Overview:** engagements, contacts engaged, hard engagements and contacts, deals with a touch, attributed won MRR and open pipeline, event-credited won MRR, hard and soft engagements by month, top touchpoints
+- **Attribution:** first-touch, last-touch or linear credit for deals created in the period, counting engagements before the deal was created or before it closed (today if open), grouped by touchpoint, type, subtype, funnel stage or hard vs soft, with a side-by-side model comparison
+- **Touchpoints:** every touchpoint with funnel stage, hard flag, engagements, contacts, status mix, cost per contact and the deals it touched
+- **Engagement trend:** month on month by touchpoint type, hard vs soft with contacts engaged, and new contacts per month
+- **Events:** the original event ROI view, below
+
+Hard engagement = a member on a handraiser or bottom-of-funnel touchpoint, set per touchpoint in `touchpoints/config.json` (`funnelStage`, `handraiser`). Members from `excludeEmailDomains` (revopsglobal.com, endsight.net) are left out. The pull needs `crm.objects.services.read` and `crm.objects.courses.read` on the Endsight key; without them the touchpoint tabs show a notice and the Events tab still works.
+
+### Events tab
 
 For each HubSpot campaign with an **Event date**, over a 30, 60, 90 or 180-day credit window after that date:
 

@@ -327,7 +327,9 @@ async function touchpointData() {
   try {
     const tps = await listAll('0-410', ['hs_course_name', 'type', 'subtype', 'cost', 'touchpoint_source', 'touchpoint_start_date', 'touchpoint_end_date', 'hs_createdate']);
     const members = await listAll('0-162', ['touchpoint_id', 'touchpoint_member_status', 'touchpoint_engaged_date', 'hs_createdate', 'lifecycle_stage', 'engagement_source', 'touchpoint_notes', 'hs_name']);
-    const tpMembers = members.filter((m) => m.properties.touchpoint_id);
+    // Internal and test contacts (config excludeEmailDomains) are left out of the dashboard.
+    const excluded = (cfg.excludeEmailDomains || []).map((d) => '@' + String(d).toLowerCase());
+    const tpMembers = members.filter((m) => m.properties.touchpoint_id && !excluded.some((d) => String(m.properties.hs_name || '').toLowerCase().endsWith(d)));
     const byMember = {};
     if (tpMembers.length) {
       const map = await associations('0-162', '0-1', tpMembers.map((m) => String(m.id))); // contact id -> member ids

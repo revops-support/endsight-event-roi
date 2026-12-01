@@ -585,6 +585,7 @@ function start(DATA) {
     campaign: function (id) { return PID && safe(id) ? HS + '/marketing/' + PID + '/campaigns/' + id : null; },
     list: function (id) { return PID && safe(id) ? HS + '/contacts/' + PID + '/objectLists/' + id : null; },
     report: function (id) { return PID && id && safe(id) ? HS + '/reports-list/' + PID + '/' + id : null; },
+    record: function (type, id) { return PID && safe(id) ? HS + '/contacts/' + PID + '/record/' + type + '/' + id : null; },
     page: function (url) { return /^https?:\/\//.test(String(url || '')) ? url : null; }
   };
 
@@ -732,7 +733,9 @@ function start(DATA) {
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-drill]');
-    if (t) { e.preventDefault(); openDrill(DRILLS[t.getAttribute('data-drill')]); }
+    if (t) { e.preventDefault(); var k = t.getAttribute('data-drill'); openDrill(tab === 'events' ? DRILLS[k] : TDRILLS[k]); return; }
+    var g = e.target.closest && e.target.closest('[data-goto-event]');
+    if (g) { e.preventDefault(); closeDrill(); eventSel.value = g.getAttribute('data-goto-event'); daysSel.value = '90'; setTab('events'); window.scrollTo(0, 0); }
   });
   $('drill-close').addEventListener('click', closeDrill);
   $('drill-backdrop').addEventListener('click', closeDrill);
@@ -919,8 +922,14 @@ function start(DATA) {
 
   // ---------- Render ----------
   var eventSel = $('event'), daysSel = $('days');
-  function readHash() { var p = new URLSearchParams(location.hash.slice(1)); return {event: p.get('event'), days: p.get('days')}; }
-  function writeHash() { var p = new URLSearchParams(); p.set('event', eventSel.value); p.set('days', daysSel.value); history.replaceState(null, '', '#' + p.toString()); }
+  function readHash() { var p = new URLSearchParams(location.hash.slice(1)); var o = {}; ['tab', 'event', 'days', 'period', 'type', 'model', 'win', 'group'].forEach(function (k) { o[k] = p.get(k); }); return o; }
+  function writeHash() {
+    var p = new URLSearchParams();
+    p.set('tab', tab);
+    if (tab === 'events') { p.set('event', eventSel.value); p.set('days', daysSel.value); }
+    else { p.set('period', periodSel.value); if (typeSel.value) p.set('type', typeSel.value); p.set('model', modelSel.value); p.set('win', winSel.value); p.set('group', groupSel.value); }
+    history.replaceState(null, '', '#' + p.toString());
+  }
 
   function render() {
     var ev = events.filter(function (e) { return e.id === eventSel.value; })[0];
@@ -1206,16 +1215,526 @@ function start(DATA) {
     showTable('t-pages', 'e-pages', pages.length);
   }
 
+  // ================= Touchpoints and Touchpoint Members =================
+  var TP_LIST = (DATA.touchpoints || []).slice();
+  var TPS = {};
+  TP_LIST.forEach(function (t) { TPS[t.id] = t; });
+  function isHard(t) { return !!(t && (t.handraiser || t.funnel === 'BOFU')); }
+  var MEMBERS = (DATA.members || []).filter(function (m) { return m.d && m.c && m.tp; });
+  MEMBERS.forEach(function (m) {
+    if (!TPS[m.tp]) { TPS[m.tp] = {id: m.tp, name: 'Touchpoint ' + m.tp, type: 'No type', funnel: null, handraiser: false}; TP_LIST.push(TPS[m.tp]); }
+    m.hard = isHard(TPS[m.tp]);
+  });
+  function byMember(x, y) { return String(x.d).localeCompare(String(y.d)) || String(x.id).localeCompare(String(y.id)); }
+  MEMBERS.sort(byMember);
+  var memByContact = {};
+  MEMBERS.forEach(function (m) { (memByContact[m.c] = memByContact[m.c] || []).push(m); });
+  var typeCount = {};
+  TP_LIST.forEach(function (t) { t.type = t.type || 'No type'; typeCount[t.type] = typeCount[t.type] || 0; });
+  MEMBERS.forEach(function (m) { typeCount[TPS[m.tp].type]++; });
+  var TP_TYPES = Object.keys(typeCount).sort(function (x, y) { return typeCount[y] - typeCount[x] || x.localeCompare(y); });
+  var TYPE_PAL = ['#0055A5', '#FFD204', '#8FB3DB', '#003F7D', '#B8C2CF', '#C99A00', '#5B6676'];
+  function typeColor(t) { return TYPE_PAL[Math.max(0, TP_TYPES.indexOf(t)) % TYPE_PAL.length]; }
+  var HARD_COLOR = '#0055A5', SOFT_COLOR = '#8FB3DB', LINE_COLOR = '#C99A00';
+  var SRC = {ORGANIC_SEARCH: 'Organic search', PAID_SEARCH: 'Paid search', EMAIL_MARKETING: 'Email marketing', SOCIAL_MEDIA: 'Organic social', PAID_SOCIAL: 'Paid social',
+    REFERRALS: 'Referrals', DIRECT_TRAFFIC: 'Direct traffic', OTHER_CAMPAIGNS: 'Other campaigns', OFFLINE: 'Offline sources', AI_REFERRALS: 'AI referrals'};
+  function srcLabel(s) { return s ? SRC[s] || String(s).toLowerCase().replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }) : '—'; }
+  function tpKind(t) { return t.type + (t.subtype && t.subtype !== t.type ? ', ' + t.subtype : ''); }
+  function shortName(t) { var n = String(t.name || ''); var i = n.indexOf(' | '); return (i > 0 ? n.slice(i + 3) : n).trim(); }
+  var monthFmt = new Intl.DateTimeFormat('en-US', {month: 'short', year: 'numeric', timeZone: 'UTC'});
+  function fmtMonth(m) { return monthFmt.format(new Date(m + '-01T00:00:00Z')); }
+  function months(from, to) { var out = [], y = +from.slice(0, 4), mo = +from.slice(5, 7); while (true) { var k = y + '-' + String(mo).padStart(2, '0'); if (k > to.slice(0, 7)) break; out.push(k); mo++; if (mo > 12) { mo = 1; y++; } } return out; }
+  function sumBy(list, f) { return list.reduce(function (s, x) { return s + f(x); }, 0); }
+  function uniq(list, f) { var s = {}; list.forEach(function (x) { s[f(x)] = 1; }); return Object.keys(s); }
+  function won(d) { return d.isClosedWon ? (d.amount || 0) : 0; }
+  function pipe(d) { return !d.isClosed ? (d.amount || 0) : 0; }
+
+  var periodSel = $('period'), typeSel = $('tptype'), modelSel = $('model'), winSel = $('window'), groupSel = $('groupby');
+  TP_TYPES.forEach(function (t) { typeSel.appendChild(new Option(t, t)); });
+  var MODEL_LABEL = {first: 'first-touch', last: 'last-touch', linear: 'linear'};
+  var GROUP_LABEL = {tp: 'Touchpoint', type: 'Type', subtype: 'Subtype', funnel: 'Funnel stage', hard: 'Engagement'};
+
+  function range() {
+    var v = periodSel.value, start;
+    if (v === '90') start = plusDays(TODAY, -89);
+    else if (v === '365') start = plusDays(TODAY, -364);
+    else if (v === 'all') start = MEMBERS.length ? MEMBERS[0].d : TODAY.slice(0, 4) + '-01-01';
+    else start = TODAY.slice(0, 4) + '-01-01';
+    if (start > TODAY) start = TODAY;
+    return {start: start, end: TODAY, label: fmtDate(start) + ' to ' + fmtDate(TODAY), all: v === 'all'};
+  }
+  function typeOk(t) { return !typeSel.value || t.type === typeSel.value; }
+  function inRange(m, r) { return m.d >= r.start && m.d <= r.end; }
+  function periodMembers(r) { return MEMBERS.filter(function (m) { return inRange(m, r) && typeOk(TPS[m.tp]); }); }
+
+  // Deals created in the period, each with the engagements of its contacts up to the cutoff, credited by model.
+  function attribute(r, model, win) {
+    var rows = [];
+    deals.forEach(function (d) {
+      if (!d.createdate || d.createdate < r.start || d.createdate > r.end) return;
+      var cut = win === 'close' ? (d.closedate || TODAY) : d.createdate;
+      var seen = {}, ts = [];
+      (d.contactIds || []).forEach(function (cid) {
+        if (seen[cid]) return; seen[cid] = 1;
+        (memByContact[cid] || []).forEach(function (m) { if (m.d <= cut) ts.push(m); });
+      });
+      if (!ts.length) return;
+      ts.sort(byMember);
+      var w = ts.map(function () { return model === 'linear' ? 1 / ts.length : 0; });
+      if (model === 'first') w[0] = 1;
+      if (model === 'last') w[ts.length - 1] = 1;
+      rows.push({deal: d, touches: ts, w: w, cut: cut, multi: Object.keys(seen).length > 1});
+    });
+    return rows;
+  }
+  function groupKey(t, by) {
+    return by === 'tp' ? t.id : by === 'type' ? t.type : by === 'subtype' ? (t.subtype || 'No subtype') : by === 'funnel' ? (t.funnel || 'Not set') : (isHard(t) ? 'Hard' : 'Soft');
+  }
+  function groupName(k, by) { return by === 'tp' ? (TPS[k] || {}).name || k : k; }
+  function aggregate(rows, by) {
+    var g = {};
+    rows.forEach(function (row) {
+      row.touches.forEach(function (m, i) {
+        var t = TPS[m.tp];
+        if (!row.w[i] || !typeOk(t)) return;
+        var k = groupKey(t, by);
+        var x = g[k] = g[k] || {key: k, touches: 0, credit: 0, won: 0, pipe: 0, deals: {}};
+        x.touches++; x.credit += row.w[i]; x.won += row.w[i] * won(row.deal); x.pipe += row.w[i] * pipe(row.deal);
+        var dd = x.deals[row.deal.id] = x.deals[row.deal.id] || {row: row, share: 0};
+        dd.share += row.w[i];
+      });
+    });
+    return g;
+  }
+  function groupCost(k, by) {
+    var c = 0, any = false;
+    TP_LIST.forEach(function (t) { if (typeOk(t) && groupKey(t, by) === k && t.cost != null) { c += Number(t.cost) || 0; any = true; } });
+    return any ? c : null;
+  }
+
+  // ---------- Drill specs ----------
+  var TDRILLS = {};
+  function tpLink(t) { return a(t.name, link.record('0-410', t.id)); }
+  function memberSpec(title, sub, list, hs) {
+    list = list.slice().sort(function (x, y) { return byMember(y, x); });
+    return {title: title, sub: sub, hs: hs, count: plural(list.length, 'engagement', 'engagements') + ' from ' + plural(uniq(list, function (m) { return m.c; }).length, 'contact', 'contacts'),
+      columns: [{label: 'Contact'}, {label: 'Company'}, {label: 'Touchpoint'}, {label: 'Status'}, {label: 'Engaged'}, {label: 'Source'}, {label: 'Stage then'}],
+      rows: list.map(function (m) {
+        var c = contacts[m.c] || {}, t = TPS[m.tp];
+        var when = el('span', null, fmtDate(m.d));
+        if (m.a) when.appendChild(el('span', 'subl approx', 'month of ' + fmtMonth(m.d.slice(0, 7))));
+        return [contactLink(m.c), c.company ? a(c.company, c.companyId ? link.company(c.companyId) : null) : '—', tpLink(t),
+          a(m.s || 'Member', link.record('0-162', m.id)), when, srcLabel(m.src), m.lc || '—'];
+      })};
+  }
+  function contactsSpec(title, sub, list, hs) {
+    var by = {};
+    list.forEach(function (m) { (by[m.c] = by[m.c] || []).push(m); });
+    var ids = Object.keys(by).sort(function (x, y) { return by[y].length - by[x].length || String((contacts[x] || {}).name || '').localeCompare(String((contacts[y] || {}).name || '')); });
+    return {title: title, sub: sub, hs: hs, count: plural(ids.length, 'contact', 'contacts'),
+      columns: [{label: 'Contact'}, {label: 'Company'}, {label: 'Engagements', num: true}, {label: 'First'}, {label: 'Latest'}, {label: 'Touchpoints'}, {label: 'Lifecycle stage'}],
+      rows: ids.map(function (id) {
+        var ms = by[id], c = contacts[id] || {};
+        return [contactLink(id), c.company ? a(c.company, c.companyId ? link.company(c.companyId) : null) : '—', int.format(ms.length),
+          fmtDate(ms[0].d), fmtDate(ms[ms.length - 1].d), el('span', 'touches', uniq(ms, function (m) { return shortName(TPS[m.tp]); }).join(' · ')), c.stage];
+      })};
+  }
+  function pathNode(row, hit) {
+    var span = el('span', 'touches');
+    row.touches.forEach(function (m, i) {
+      if (i) span.append(' · ');
+      var t = TPS[m.tp], txt = shortName(t) + ' ' + fmtShort(m.d) + (m.a ? ' (month)' : '') + (row.multi ? ', ' + String((contacts[m.c] || {}).name || 'contact').split(' ')[0] : '');
+      var node = hit && hit(m, i) ? el('b', null, txt) : el('span', null, txt);
+      if (hit && hit(m, i)) node.style.color = 'var(--ink)';
+      span.appendChild(node);
+    });
+    return span;
+  }
+  function dealAttrSpec(title, sub, items, hit, hs) {
+    items = items.slice().sort(function (x, y) { return (y.share * ((y.row.deal.amount) || 0)) - (x.share * ((x.row.deal.amount) || 0)) || String(x.row.deal.createdate).localeCompare(String(y.row.deal.createdate)); });
+    return {title: title, sub: sub, hs: hs, count: plural(items.length, 'deal', 'deals'),
+      columns: [{label: 'Deal'}, {label: 'Stage'}, {label: 'Created'}, {label: 'Closed'}, {label: 'Amount (MRR)', num: true}, {label: 'Credit', num: true}, {label: 'Credited', num: true}, {label: 'Touches counted (credited in bold)'}],
+      rows: items.map(function (x) {
+        var d = x.row.deal;
+        return [a(d.name || 'Deal ' + d.id, link.deal(d.id)), d.stage || '—', fmtDate(d.createdate), d.closedate ? fmtDate(d.closedate) : '—',
+          d.amount == null ? '—' : money.format(d.amount), pctFmt.format(x.share), money.format(x.share * (d.amount || 0)), pathNode(x.row, function (m, i) { return hit(m, i, x.row); })];
+      })};
+  }
+
+  // ---------- Vertical bar chart (stacked), optional line ----------
+  function colChart(key, labels, datasets, onPick) {
+    if (!window.Chart) return;
+    if (charts[key]) charts[key].destroy();
+    Chart.defaults.font.family = '"Lexend Deca", system-ui, sans-serif';
+    Chart.defaults.color = '#5B6676';
+    charts[key] = new Chart($('c-' + key), {
+      type: 'bar',
+      data: {labels: labels, datasets: datasets.map(function (d) {
+        return d.line
+          ? {type: 'line', label: d.label, data: d.data, borderColor: d.color, backgroundColor: d.color, borderWidth: 2, pointRadius: 3, pointHoverRadius: 6, tension: 0, stack: 'line', order: 0}
+          : {type: 'bar', label: d.label, data: d.data, backgroundColor: d.color, borderRadius: 3, maxBarThickness: 40, stack: 'bars', order: 1};
+      })},
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: {duration: 250},
+        scales: {x: {stacked: true, grid: {display: false}}, y: {stacked: true, beginAtZero: true, ticks: {precision: 0}, grid: {color: '#EEF1F5'}}},
+        plugins: {legend: {display: false}, tooltip: {callbacks: {label: function (c) { return c.dataset.label + ': ' + int.format(c.parsed.y) + ' (click for records)'; }}}},
+        onHover: function (e, els) { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+        onClick: function (e, els) { if (els.length && onPick) onPick(els[0].datasetIndex, els[0].index); }
+      }
+    });
+  }
+  function legend(id, items) {
+    put.apply(null, [id].concat(items.map(function (x) { var s = el('span'); var i = el('i'); i.style.background = x[1]; s.appendChild(i); s.append(x[0]); return s; })));
+  }
+
+  // ---------- Month series ----------
+  function monthSeries(r, list) {
+    var ms = months(r.start, r.end), by = {};
+    ms.forEach(function (k) { by[k] = []; });
+    list.forEach(function (m) { var k = m.d.slice(0, 7); if (by[k]) by[k].push(m); });
+    var first = {};
+    MEMBERS.forEach(function (m) { if (typeOk(TPS[m.tp]) && !first[m.c]) first[m.c] = m.d.slice(0, 7); });
+    return {months: ms, by: by, first: first};
+  }
+
+  function tpOk() { return TP_LIST.length > 0; }
+
+  // ---------- Overview ----------
+  function renderOverview(r) {
+    var list = periodMembers(r), hard = list.filter(function (m) { return m.hard; });
+    var model = modelSel.value, win = winSel.value;
+    var rows = attribute(r, model, win), g = aggregate(rows, 'tp');
+    var touched = rows.filter(function (row) { return row.touches.some(function (m) { return typeOk(TPS[m.tp]); }); });
+    var wonT = sumBy(Object.keys(g), function (k) { return g[k].won; }), pipeT = sumBy(Object.keys(g), function (k) { return g[k].pipe; });
+    var cons = uniq(list, function (m) { return m.c; }), hardCons = uniq(hard, function (m) { return m.c; });
+    var nTp = uniq(list, function (m) { return m.tp; }).length;
+    var approx = list.filter(function (m) { return m.a; }).length;
+    var winTxt = win === 'close' ? 'before the deal closed' : 'before the deal was created';
+    var scope = typeSel.value ? typeSel.value + ' touchpoints' : 'all touchpoints';
+
+    TDRILLS['o-eng'] = memberSpec('Engagements', r.label + ', ' + scope + '.', list);
+    TDRILLS['o-con'] = contactsSpec('Contacts engaged', r.label + ', ' + scope + '.', list);
+    TDRILLS['o-hard'] = memberSpec('Hard engagements', 'Handraiser or bottom-of-funnel touchpoints, ' + r.label + '.', hard);
+    TDRILLS['o-hardc'] = contactsSpec('Contacts with a hard engagement', 'Handraiser or bottom-of-funnel touchpoints, ' + r.label + '.', hard);
+    put('o-k-eng', drill(int.format(list.length), 'o-eng'));
+    $('o-k-eng-note').textContent = approx ? int.format(approx) + ' dated to the month (backfilled page visits)' : 'across ' + plural(nTp, 'touchpoint', 'touchpoints');
+    put('o-k-con', drill(int.format(cons.length), 'o-con'));
+    $('o-k-con-note').textContent = list.length ? dec.format(list.length / Math.max(1, cons.length)) + ' engagements per contact' : '';
+    put('o-k-hard', drill(int.format(hard.length), 'o-hard'));
+    $('o-k-hard-note').textContent = pct(hard.length, list.length) + ' of engagements';
+    put('o-k-hardc', drill(int.format(hardCons.length), 'o-hardc'));
+    $('o-k-hardc-note').textContent = pct(hardCons.length, cons.length) + ' of contacts engaged';
+    $('o-eng-sub').textContent = r.label + ', ' + scope + '. An engagement is one Touchpoint Member record. Click any number for the records behind it.';
+
+    var allItems = function (filter) {
+      var out = [];
+      touched.forEach(function (row) {
+        var share = sumBy(row.touches.map(function (m, i) { return typeOk(TPS[m.tp]) ? row.w[i] : 0; }), function (x) { return x; });
+        if (!filter || filter(row)) out.push({row: row, share: share});
+      });
+      return out;
+    };
+    var hitAny = function (m, i, row) { return row.w[i] > 0 && typeOk(TPS[m.tp]); };
+    var aSub = 'Deals created ' + r.label + ', ' + MODEL_LABEL[model] + ' attribution, touches ' + winTxt + '.';
+    TDRILLS['o-deals'] = dealAttrSpec('Deals with a touch', aSub, allItems(), hitAny);
+    TDRILLS['o-won'] = dealAttrSpec('Attributed won MRR', aSub, allItems(function (row) { return row.deal.isClosedWon; }), hitAny);
+    TDRILLS['o-pipe'] = dealAttrSpec('Attributed open pipeline', aSub, allItems(function (row) { return !row.deal.isClosed; }), hitAny);
+    put('o-k-deals', drill(int.format(touched.length), 'o-deals'));
+    $('o-k-deals-note').textContent = touched.filter(function (row) { return row.deal.isClosedWon; }).length + ' won, ' + touched.filter(function (row) { return !row.deal.isClosed; }).length + ' open';
+    put('o-k-won', drill(money.format(wonT), 'o-won'));
+    $('o-k-won-note').textContent = MODEL_LABEL[model].replace(/^./, function (c) { return c.toUpperCase(); }) + ' attribution';
+    put('o-k-pipe', drill(money.format(pipeT), 'o-pipe'));
+    $('o-k-pipe-note').textContent = 'Touches ' + winTxt;
+    $('o-ret-sub').textContent = aSub + ' Events are credited separately on the Events tab.';
+
+    // Events, credited won MRR from deals created in the 90-day window, events dated in the period.
+    var ev = eventCredits(r);
+    TDRILLS['o-ev'] = {title: 'Events, credited won MRR', sub: 'Events dated ' + r.label + '. Won deals created within 90 days of each event, split evenly where events share a deal. Click an event to open it on the Events tab.',
+      count: plural(ev.list.length, 'event', 'events'),
+      columns: [{label: 'Event'}, {label: 'Event date'}, {label: 'Won deals created', num: true}, {label: 'Credited won MRR', num: true}],
+      rows: ev.list.map(function (x) { var b = el('button', 'nl', x.ev.name); b.type = 'button'; b.setAttribute('data-goto-event', x.ev.id); return [b, fmtDate(x.ev.eventDate), int.format(x.n), money.format(x.won)]; })};
+    put('o-k-ev', drill(money.format(ev.won), 'o-ev'));
+    $('o-k-ev-note').textContent = plural(ev.list.length, 'event', 'events') + ' dated in the period, 90-day window';
+
+    // Monthly chart
+    var s = monthSeries(r, list);
+    var hardD = s.months.map(function (k) { return s.by[k].filter(function (m) { return m.hard; }).length; });
+    var softD = s.months.map(function (k) { return s.by[k].filter(function (m) { return !m.hard; }).length; });
+    legend('legend-o-trend', [['Hard', HARD_COLOR], ['Soft', SOFT_COLOR]]);
+    colChart('o-trend', s.months.map(fmtMonth), [{label: 'Hard', data: hardD, color: HARD_COLOR}, {label: 'Soft', data: softD, color: SOFT_COLOR}], function (di, j) {
+      var k = s.months[j], hardPick = di === 0;
+      openDrill(memberSpec((hardPick ? 'Hard' : 'Soft') + ' engagements, ' + fmtMonth(k), scope + '.', s.by[k].filter(function (m) { return m.hard === hardPick; })));
+    });
+
+    // Top touchpoints
+    var top = Object.keys(g).map(function (k) { return g[k]; }).sort(function (x, y) { return y.won - x.won || y.pipe - x.pipe; }).slice(0, 6);
+    fillTable('o-t-top', top.map(function (x) {
+      var t = TPS[x.key], key = 'o-top-' + x.key, tl = list.filter(function (m) { return m.tp === x.key; });
+      var hit = function (m, i, row) { return row.w[i] > 0 && m.tp === x.key; };
+      var items = Object.keys(x.deals).map(function (id) { return x.deals[id]; });
+      var hs = {url: link.record('0-410', t.id), label: 'Touchpoint in HubSpot'};
+      TDRILLS[key + '-c'] = contactsSpec(t.name, 'Contacts engaged ' + r.label + '.', tl, hs);
+      TDRILLS[key + '-w'] = dealAttrSpec(t.name + ': won MRR', aSub, items.filter(function (d) { return d.row.deal.isClosedWon; }), hit, hs);
+      TDRILLS[key + '-p'] = dealAttrSpec(t.name + ': open pipeline', aSub, items.filter(function (d) { return !d.row.deal.isClosed; }), hit, hs);
+      var name = tpLink(t); if (isHard(t)) name.appendChild(el('span', 'hard', 'Hard'));
+      return [{node: name, sub: tpKind(t)}, {node: drill(int.format(uniq(tl, function (m) { return m.c; }).length), key + '-c')},
+        {node: drill(money.format(x.won), key + '-w')}, {node: drill(money.format(x.pipe), key + '-p')}];
+    }));
+    showTable('o-t-top', 'o-e-top', top.length);
+
+    var takeaway = $('o-takeaway');
+    if (!list.length) { takeaway.textContent = 'No touchpoint engagements ' + r.label + '.'; return; }
+    takeaway.replaceChildren(
+      document.createTextNode(r.label + ', '), drill(plural(cons.length, 'contact', 'contacts'), 'o-con'), document.createTextNode(' engaged '),
+      drill(plural(list.length, 'time', 'times'), 'o-eng'), document.createTextNode(' across ' + plural(nTp, 'touchpoint', 'touchpoints') + '; '),
+      drill(int.format(hard.length), 'o-hard'), document.createTextNode(' of those were hard engagements. Under ' + MODEL_LABEL[model] + ' attribution, touchpoints account for '),
+      drill(money.format(wonT) + ' won MRR', 'o-won'), document.createTextNode(' and '), drill(money.format(pipeT) + ' open pipeline', 'o-pipe'), document.createTextNode('.'));
+  }
+
+  var evCache = null;
+  function eventCredits(r) {
+    if (!evCache) {
+      var all = events.map(function (e) { var inf = influence(e, 90); return {ev: e, cr: credits(e, inf)}; });
+      var by = {};
+      all.forEach(function (x) { x.cr.deals.forEach(function (c) { by[c.deal.id] = (by[c.deal.id] || 0) + 1; }); });
+      evCache = all.map(function (x) {
+        var wonDeals = x.cr.deals.filter(function (c) { return c.kind === 'Created' && c.deal.isClosedWon; });
+        return {ev: x.ev, n: wonDeals.length, won: sumBy(wonDeals, function (c) { return (c.deal.amount || 0) / by[c.deal.id]; })};
+      });
+    }
+    var list = evCache.filter(function (x) { return x.ev.eventDate >= r.start && x.ev.eventDate <= r.end; });
+    return {list: list, won: sumBy(list, function (x) { return x.won; })};
+  }
+
+  // ---------- Attribution ----------
+  function renderAttribution(r) {
+    var model = modelSel.value, win = winSel.value, by = groupSel.value;
+    var rows = attribute(r, model, win), g = aggregate(rows, by);
+    var winTxt = win === 'close' ? 'before the deal closed (today for open deals)' : 'on or before the deal\'s create date';
+    var aSub = 'Deals created ' + r.label + ', ' + MODEL_LABEL[model] + ' attribution, engagements ' + winTxt + (typeSel.value ? ', showing credit to ' + typeSel.value + ' touchpoints' : '') + '.';
+    $('a-sub').textContent = aSub + ' Click any number for the deals behind it; the touches that earned credit are in bold.';
+    var touched = rows.filter(function (row) { return row.touches.some(function (m, i) { return row.w[i] > 0 && typeOk(TPS[m.tp]); }); });
+    var keys = Object.keys(g).sort(function (x, y) { return g[y].won - g[x].won || g[y].pipe - g[x].pipe || g[y].credit - g[x].credit; });
+    var wonT = sumBy(keys, function (k) { return g[k].won; }), pipeT = sumBy(keys, function (k) { return g[k].pipe; });
+    var item = function (row) { return {row: row, share: sumBy(row.touches.map(function (m, i) { return typeOk(TPS[m.tp]) ? row.w[i] : 0; }), function (x) { return x; })}; };
+    var hitAny = function (m, i, row) { return row.w[i] > 0 && typeOk(TPS[m.tp]); };
+    TDRILLS['a-deals'] = dealAttrSpec('Deals with credited touches', aSub, touched.map(item), hitAny);
+    TDRILLS['a-won'] = dealAttrSpec('Attributed won MRR', aSub, touched.filter(function (row) { return row.deal.isClosedWon; }).map(item), hitAny);
+    TDRILLS['a-pipe'] = dealAttrSpec('Attributed open pipeline', aSub, touched.filter(function (row) { return !row.deal.isClosed; }).map(item), hitAny);
+    put('a-k-deals', drill(int.format(touched.length), 'a-deals'));
+    $('a-k-deals-note').textContent = touched.filter(function (row) { return row.deal.isClosedWon; }).length + ' won, ' + touched.filter(function (row) { return !row.deal.isClosed; }).length + ' open, ' + touched.filter(function (row) { return row.deal.isClosed && !row.deal.isClosedWon; }).length + ' lost';
+    put('a-k-won', drill(money.format(wonT), 'a-won'));
+    $('a-k-won-note').textContent = MODEL_LABEL[model].replace(/^./, function (c) { return c.toUpperCase(); }) + ' attribution';
+    put('a-k-pipe', drill(money.format(pipeT), 'a-pipe'));
+    $('a-k-pipe-note').textContent = 'Deals not yet closed';
+    var nT = sumBy(rows, function (row) { return row.touches.length; });
+    TDRILLS['a-tpd'] = dealAttrSpec('Touches counted per deal', 'Every engagement counted for each deal, all types. ' + aSub, rows.map(function (row) { return {row: row, share: 1}; }), function () { return false; });
+    put('a-k-tpd', drill(rows.length ? dec.format(nT / rows.length) : '—', 'a-tpd'));
+    $('a-k-tpd-note').textContent = plural(nT, 'touch', 'touches') + ' on ' + plural(rows.length, 'deal', 'deals');
+
+    $('a-group-title').textContent = 'By ' + GROUP_LABEL[by].toLowerCase();
+    $('a-group-col').textContent = GROUP_LABEL[by];
+    $('a-cmp-col').textContent = GROUP_LABEL[by];
+    var trs = keys.map(function (k) {
+      var x = g[k], key = 'a-g-' + k, cost = groupCost(k, by);
+      var hit = function (m, i, row) { return row.w[i] > 0 && typeOk(TPS[m.tp]) && groupKey(TPS[m.tp], by) === k; };
+      var items = Object.keys(x.deals).map(function (id) { return x.deals[id]; });
+      var nm = groupName(k, by), hs = by === 'tp' ? {url: link.record('0-410', k), label: 'Touchpoint in HubSpot'} : null;
+      TDRILLS[key + '-d'] = dealAttrSpec(nm + ': credited deals', aSub, items, hit, hs);
+      TDRILLS[key + '-w'] = dealAttrSpec(nm + ': won MRR', aSub, items.filter(function (d) { return d.row.deal.isClosedWon; }), hit, hs);
+      TDRILLS[key + '-p'] = dealAttrSpec(nm + ': open pipeline', aSub, items.filter(function (d) { return !d.row.deal.isClosed; }), hit, hs);
+      var name;
+      if (by === 'tp') { var t = TPS[k]; name = {node: tpLink(t), sub: tpKind(t)}; if (isHard(t)) name.node.appendChild(el('span', 'hard', 'Hard')); }
+      else name = {text: nm};
+      return [name, {node: drill(int.format(x.touches), key + '-d')}, {node: drill(dec.format(x.credit), key + '-d')},
+        {node: drill(money.format(x.won), key + '-w')}, {node: drill(money.format(x.pipe), key + '-p')},
+        {text: cost == null ? '—' : money.format(cost)}, {text: cost ? dec.format(x.won / cost) : '—'}];
+    });
+    if (keys.length) trs.push({cls: 'total', cells: [{text: 'Total'}, {node: drill(int.format(sumBy(keys, function (k) { return g[k].touches; })), 'a-deals')}, {text: dec.format(sumBy(keys, function (k) { return g[k].credit; }))},
+      {node: drill(money.format(wonT), 'a-won')}, {node: drill(money.format(pipeT), 'a-pipe')}, {text: '—'}, {text: '—'}]});
+    fillTable('a-t-group', trs);
+    showTable('a-t-group', 'a-e-group', keys.length);
+
+    // Model comparison
+    var models = ['first', 'last', 'linear'], G = {}, allKeys = {};
+    models.forEach(function (mo) { G[mo] = aggregate(attribute(r, mo, win), by); Object.keys(G[mo]).forEach(function (k) { allKeys[k] = 1; }); });
+    var ck = Object.keys(allKeys).sort(function (x, y) { return ((G.linear[y] || {}).won || 0) - ((G.linear[x] || {}).won || 0) || ((G.linear[y] || {}).pipe || 0) - ((G.linear[x] || {}).pipe || 0); });
+    var cmpRows = ck.map(function (k) {
+      var nm = groupName(k, by);
+      return [{text: nm}].concat(models.map(function (mo) {
+        var x = G[mo][k], key = 'a-c-' + mo + '-' + k;
+        if (!x) return {text: '—', num: true};
+        var hit = function (m, i, row) { return row.w[i] > 0 && typeOk(TPS[m.tp]) && groupKey(TPS[m.tp], by) === k; };
+        TDRILLS[key] = dealAttrSpec(nm + ', ' + MODEL_LABEL[mo] + ' attribution', 'Deals created ' + r.label + ', engagements ' + winTxt + '.', Object.keys(x.deals).map(function (id) { return x.deals[id]; }), hit);
+        return {node: drill(money.format(x.won), key), sub: money.format(x.pipe) + ' pipeline'};
+      }));
+    });
+    fillTable('a-t-cmp', cmpRows);
+    showTable('a-t-cmp', 'a-e-cmp', ck.length);
+
+    var tk = $('a-takeaway');
+    if (!keys.length) { tk.textContent = 'No deals created ' + r.label + ' have a touchpoint engagement ' + winTxt + '.'; return; }
+    var lead = g[keys[0]];
+    tk.replaceChildren(document.createTextNode(groupName(keys[0], by) + ' earns the most under ' + MODEL_LABEL[model] + ' attribution: '),
+      drill(money.format(lead.won), 'a-g-' + keys[0] + '-w'), document.createTextNode(' of '), drill(money.format(wonT), 'a-won'),
+      document.createTextNode(' won MRR, across '), drill(plural(touched.length, 'touched deal', 'touched deals'), 'a-deals'), document.createTextNode('.'));
+  }
+
+  // ---------- Touchpoints ----------
+  var STATUS_ORDER = ['Filled Out Form', 'Registered', 'Attended', 'Visited Page'];
+  function renderTouchpoints(r) {
+    var list = periodMembers(r);
+    var scope = typeSel.value ? typeSel.value + ' touchpoints' : 'all touchpoints';
+    $('t-sub').textContent = r.label + ', ' + scope + '. Deal columns show deals created in the period with an engagement before they closed (today if open), at full value against every touchpoint that touched them, so they overlap. Click any number for the records behind it.';
+    // Type chart
+    var types = TP_TYPES.filter(function (t) { return !typeSel.value || t === typeSel.value; });
+    var byType = {};
+    types.forEach(function (t) { byType[t] = list.filter(function (m) { return TPS[m.tp].type === t; }); });
+    legend('legend-t-type', [['Hard', HARD_COLOR], ['Soft', SOFT_COLOR]]);
+    barChart('t-type', types, [
+      {label: 'Hard', data: types.map(function (t) { return byType[t].filter(function (m) { return m.hard; }).length; }), color: HARD_COLOR},
+      {label: 'Soft', data: types.map(function (t) { return byType[t].filter(function (m) { return !m.hard; }).length; }), color: SOFT_COLOR}],
+      {stacked: true, onPick: function (di, j) { var t = types[j], h = di === 0; openDrill(memberSpec((h ? 'Hard' : 'Soft') + ' engagements: ' + t, r.label + '.', byType[t].filter(function (m) { return m.hard === h; }))); }});
+    // Status table
+    var statuses = uniq(list, function (m) { return m.s || 'No status'; }).sort(function (x, y) { var i = STATUS_ORDER.indexOf(x), j = STATUS_ORDER.indexOf(y); return (i < 0 ? 9 : i) - (j < 0 ? 9 : j) || x.localeCompare(y); });
+    var st = statuses.map(function (s) {
+      var l = list.filter(function (m) { return (m.s || 'No status') === s; }), ap = l.filter(function (m) { return m.a; });
+      TDRILLS['t-s-' + s] = memberSpec(s, r.label + ', ' + scope + '.', l);
+      TDRILLS['t-sc-' + s] = contactsSpec(s, r.label + ', ' + scope + '.', l);
+      TDRILLS['t-sa-' + s] = memberSpec(s + ', dated to the month', 'Backfilled page visits dated to the 1st of the month.', ap);
+      return [{text: s}, {node: drill(int.format(l.length), 't-s-' + s)}, {node: drill(int.format(uniq(l, function (m) { return m.c; }).length), 't-sc-' + s)}, {node: drill(int.format(ap.length), 't-sa-' + s)}];
+    });
+    fillTable('t-t-status', st);
+
+    // Touchpoint table
+    var rows = attribute(r, 'linear', 'close');
+    var tps = TP_LIST.filter(typeOk).map(function (t) {
+      var l = list.filter(function (m) { return m.tp === t.id; });
+      var ds = rows.filter(function (row) { return row.touches.some(function (m) { return m.tp === t.id; }); });
+      return {t: t, l: l, c: uniq(l, function (m) { return m.c; }).length, ds: ds};
+    }).sort(function (x, y) { return y.l.length - x.l.length || String(x.t.name).localeCompare(String(y.t.name)); });
+    var hsSub = 'Deals created ' + r.label + ' with an engagement on this touchpoint before the deal closed (today if open). Full deal value.';
+    fillTable('t-t-tp', tps.map(function (x) {
+      var t = x.t, key = 't-tp-' + t.id, hs = {url: link.record('0-410', t.id), label: 'Touchpoint in HubSpot'};
+      var hit = function (m) { return m.tp === t.id; };
+      var full = function (l) { return l.map(function (row) { return {row: row, share: 1}; }); };
+      TDRILLS[key + '-e'] = memberSpec(t.name, r.label + '.', x.l, hs);
+      TDRILLS[key + '-c'] = contactsSpec(t.name, 'Contacts engaged ' + r.label + '.', x.l, hs);
+      TDRILLS[key + '-d'] = dealAttrSpec(t.name + ': deals touched', hsSub, full(x.ds), hit, hs);
+      TDRILLS[key + '-w'] = dealAttrSpec(t.name + ': won deals touched', hsSub, full(x.ds.filter(function (row) { return row.deal.isClosedWon; })), hit, hs);
+      TDRILLS[key + '-p'] = dealAttrSpec(t.name + ': open deals touched', hsSub, full(x.ds.filter(function (row) { return !row.deal.isClosed; })), hit, hs);
+      var name = tpLink(t); if (isHard(t)) name.appendChild(el('span', 'hard', 'Hard'));
+      var cost = t.cost == null ? null : Number(t.cost);
+      return [{node: name, sub: tpKind(t)}, {node: t.funnel ? pill(t.funnel, 'funnel ' + t.funnel) : el('span', null, '—')},
+        {node: drill(int.format(x.l.length), key + '-e')}, {node: drill(int.format(x.c), key + '-c')},
+        {text: cost == null ? '—' : money.format(cost)}, {text: cost != null && x.c ? money.format(cost / x.c) : '—'},
+        {node: drill(int.format(x.ds.length), key + '-d')}, {node: drill(money.format(sumBy(x.ds, function (row) { return won(row.deal); })), key + '-w')},
+        {node: drill(money.format(sumBy(x.ds, function (row) { return pipe(row.deal); })), key + '-p')}];
+    }));
+    showTable('t-t-tp', 't-e-tp', tps.length);
+  }
+
+  // ---------- Engagement trend ----------
+  function renderTrend(r) {
+    var list = periodMembers(r), s = monthSeries(r, list);
+    var scope = typeSel.value ? typeSel.value + ' touchpoints' : 'all touchpoints';
+    $('r-sub').textContent = r.label + ', ' + scope + '. Backfilled page visits are dated to the 1st of their month, so monthly counts are exact. Click a bar, point or number for the records behind it.';
+    var types = TP_TYPES.filter(function (t) { return !typeSel.value || t === typeSel.value; });
+    legend('legend-r-type', types.map(function (t) { return [t, typeColor(t)]; }));
+    colChart('r-type', s.months.map(fmtMonth), types.map(function (t) {
+      return {label: t, color: typeColor(t), data: s.months.map(function (k) { return s.by[k].filter(function (m) { return TPS[m.tp].type === t; }).length; })};
+    }), function (di, j) { var t = types[di], k = s.months[j]; openDrill(memberSpec(t + ', ' + fmtMonth(k), 'Engagements in the month.', s.by[k].filter(function (m) { return TPS[m.tp].type === t; }))); });
+
+    var hardD = s.months.map(function (k) { return s.by[k].filter(function (m) { return m.hard; }).length; });
+    var softD = s.months.map(function (k) { return s.by[k].filter(function (m) { return !m.hard; }).length; });
+    var conD = s.months.map(function (k) { return uniq(s.by[k], function (m) { return m.c; }).length; });
+    legend('legend-r-hard', [['Hard', HARD_COLOR], ['Soft', SOFT_COLOR], ['Contacts engaged', LINE_COLOR]]);
+    colChart('r-hard', s.months.map(fmtMonth), [{label: 'Hard', data: hardD, color: HARD_COLOR}, {label: 'Soft', data: softD, color: SOFT_COLOR}, {label: 'Contacts engaged', data: conD, color: LINE_COLOR, line: true}],
+      function (di, j) {
+        var k = s.months[j];
+        if (di === 2) openDrill(contactsSpec('Contacts engaged, ' + fmtMonth(k), scope + '.', s.by[k]));
+        else openDrill(memberSpec((di === 0 ? 'Hard' : 'Soft') + ' engagements, ' + fmtMonth(k), scope + '.', s.by[k].filter(function (m) { return m.hard === (di === 0); })));
+      });
+
+    var trs = s.months.slice().reverse().map(function (k) {
+      var l = s.by[k], h = l.filter(function (m) { return m.hard; }), key = 'r-' + k;
+      var nw = l.filter(function (m) { return s.first[m.c] === k; });
+      TDRILLS[key + '-e'] = memberSpec('Engagements, ' + fmtMonth(k), scope + '.', l);
+      TDRILLS[key + '-c'] = contactsSpec('Contacts engaged, ' + fmtMonth(k), scope + '.', l);
+      TDRILLS[key + '-n'] = contactsSpec('New contacts, ' + fmtMonth(k), 'First engagement with ' + scope + ' in this month.', nw);
+      TDRILLS[key + '-h'] = memberSpec('Hard engagements, ' + fmtMonth(k), scope + '.', h);
+      TDRILLS[key + '-hc'] = contactsSpec('Contacts with a hard engagement, ' + fmtMonth(k), scope + '.', h);
+      return [{text: fmtMonth(k)}, {node: drill(int.format(l.length), key + '-e')}, {node: drill(int.format(uniq(l, function (m) { return m.c; }).length), key + '-c')},
+        {node: drill(int.format(uniq(nw, function (m) { return m.c; }).length), key + '-n')}, {node: drill(int.format(h.length), key + '-h')},
+        {node: drill(int.format(uniq(h, function (m) { return m.c; }).length), key + '-hc')}, {text: pct(h.length, l.length)}];
+    });
+    var H = list.filter(function (m) { return m.hard; });
+    TDRILLS['r-all-e'] = memberSpec('Engagements', r.label + ', ' + scope + '.', list);
+    TDRILLS['r-all-c'] = contactsSpec('Contacts engaged', r.label + ', ' + scope + '.', list);
+    TDRILLS['r-all-h'] = memberSpec('Hard engagements', r.label + ', ' + scope + '.', H);
+    TDRILLS['r-all-hc'] = contactsSpec('Contacts with a hard engagement', r.label + ', ' + scope + '.', H);
+    var newAll = list.filter(function (m) { return s.first[m.c] >= r.start.slice(0, 7); });
+    TDRILLS['r-all-n'] = contactsSpec('New contacts', 'First engagement with ' + scope + ' in the period.', newAll);
+    if (list.length) trs.push({cls: 'total', cells: [{text: 'Period'}, {node: drill(int.format(list.length), 'r-all-e')}, {node: drill(int.format(uniq(list, function (m) { return m.c; }).length), 'r-all-c')},
+      {node: drill(int.format(uniq(newAll, function (m) { return m.c; }).length), 'r-all-n')}, {node: drill(int.format(H.length), 'r-all-h')},
+      {node: drill(int.format(uniq(H, function (m) { return m.c; }).length), 'r-all-hc')}, {text: pct(H.length, list.length)}]});
+    fillTable('r-t-month', trs);
+    showTable('r-t-month', 'r-e-month', list.length);
+  }
+
+  function renderTP(tab) {
+    TDRILLS = {};
+    var r = range();
+    var w = $('tp-warn');
+    w.hidden = tpOk();
+    if (!tpOk()) w.textContent = 'No Touchpoint records reached this page. The nightly pull reads them with the Endsight key, which needs the Services and Courses read scopes.';
+    if (tab === 'overview') renderOverview(r);
+    else if (tab === 'attribution') renderAttribution(r);
+    else if (tab === 'touchpoints') renderTouchpoints(r);
+    else if (tab === 'trend') renderTrend(r);
+  }
+
+  // ---------- Tabs and state ----------
+  var TABS = ['overview', 'attribution', 'touchpoints', 'trend', 'events'];
+  var tab = 'overview';
+  function setTab(name, focus) {
+    tab = TABS.indexOf(name) >= 0 ? name : 'overview';
+    TABS.forEach(function (t) {
+      var b = $('tab-' + t), on = t === tab;
+      b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
+      $('p-' + t).hidden = !on;
+    });
+    if (focus) $('tab-' + tab).focus();
+    $('ctl-tp').hidden = tab === 'events';
+    $('ctl-ev').hidden = tab !== 'events';
+    $('tp-defs').hidden = tab === 'events';
+    document.querySelectorAll('#ctl-tp [data-for]').forEach(function (x) { x.hidden = x.getAttribute('data-for').split(' ').indexOf(tab) < 0; });
+    if (tab === 'events') { $('tp-warn').hidden = true; render(); } else renderTP(tab);
+    writeHash();
+  }
+
   events.forEach(function (e) { eventSel.appendChild(new Option(e.name + ' · ' + fmtDate(e.eventDate) + (e.dateSource === 'start_date' ? ' (start date)' : ''), e.id)); });
   var h = readHash();
   if (h.event && events.some(function (e) { return e.id === h.event; })) eventSel.value = h.event;
   if (h.days && ['30', '60', '90', '180'].indexOf(h.days) >= 0) daysSel.value = h.days;
+  function setSel(sel, v) { if (v != null && Array.prototype.some.call(sel.options, function (o) { return o.value === v; })) sel.value = v; }
+  setSel(periodSel, h.period); setSel(typeSel, h.type); setSel(modelSel, h.model); setSel(winSel, h.win); setSel(groupSel, h.group);
   eventSel.addEventListener('change', function () { writeHash(); render(); });
   daysSel.addEventListener('change', function () { writeHash(); render(); });
+  [periodSel, typeSel, modelSel, winSel, groupSel].forEach(function (x) { x.addEventListener('change', function () { writeHash(); renderTP(tab); }); });
+  TABS.forEach(function (t, i) {
+    var b = $('tab-' + t);
+    b.addEventListener('click', function () { setTab(t); });
+    b.addEventListener('keydown', function (e) {
+      var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : null;
+      if (j == null) return;
+      e.preventDefault(); setTab(TABS[(j + TABS.length) % TABS.length], true);
+    });
+  });
   if (DATA.generatedAt) {
     $('asof').textContent = 'Data as of ' + new Date(DATA.generatedAt).toLocaleString('en-US', {month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: DATA.timeZone || 'America/Los_Angeles', timeZoneName: 'short'}) + '.';
   }
-  render();
+  setTab(h.tab || (h.event || h.days ? 'events' : 'overview'));
   initRefresh();
 
   // Refresh button. Asks our Cloudflare Worker to start the GitHub job that pulls from HubSpot and
