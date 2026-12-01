@@ -4,7 +4,7 @@
 // HUBSPOT_PORTAL_ID (used if the account-info call is not allowed), INFLUENCED_LOOKBACK_DAYS (default 365),
 // REPORT_BLINQ_TAGS / REPORT_CONTACTS_BY_STAGE (saved report ids the page links to).
 
-import {mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, writeFile, readFile} from 'node:fs/promises';
 import {dirname} from 'node:path';
 
 const TOKEN = process.env.HUBSPOT_TOKEN;
@@ -304,6 +304,66 @@ async function formSubmissions(formId) {
   return out;
 }
 
+// Every record of an object type, paged through the list endpoint (no search cap).
+async function listAll(objectType, properties) {
+  const out = [];
+  let after;
+  do {
+    const q = new URLSearchParams({limit: '100', properties: properties.join(',')});
+    if (after) q.set('after', after);
+    const page = await hs(`/crm/v3/objects/${objectType}?${q}`);
+    out.push(...((page && page.results) || []));
+    after = page && page.paging && page.paging.next && page.paging.next.after;
+  } while (after);
+  return out;
+}
+
+// Touchpoints (Course object renamed) and Touchpoint Members (Service object renamed).
+// Funnel stage and handraiser come from the Endsight Touchpoint Index (touchpoints/config.json).
+async function touchpointData() {
+  let cfg = {touchpoints: []};
+  try { cfg = JSON.parse(await readFile(new URL('../touchpoints/config.json', import.meta.url), 'utf8')); } catch { /* optional */ }
+  const index = Object.fromEntries(cfg.touchpoints.map((t) => [t.touchpointId, t]));
+  try {
+    const tps = await listAll('0-410', ['hs_course_name', 'type', 'subtype', 'cost', 'touchpoint_source', 'touchpoint_start_date', 'touchpoint_end_date', 'hs_createdate']);
+    const members = await listAll('0-162', ['touchpoint_id', 'touchpoint_member_status', 'touchpoint_engaged_date', 'hs_createdate', 'lifecycle_stage', 'engagement_source', 'touchpoint_notes', 'hs_name']);
+    const tpMembers = members.filter((m) => m.properties.touchpoint_id);
+    const byMember = {};
+    if (tpMembers.length) {
+      const map = await associations('0-162', '0-1', tpMembers.map((m) => String(m.id))); // contact id -> member ids
+      for (const [contactId, ids] of Object.entries(map)) for (const id of ids) byMember[id] = contactId;
+    }
+    const touchpoints = tps.map((t) => {
+      const p = t.properties;
+      const ix = index[String(t.id)] || {};
+      const type = p.type || null;
+      const subtype = p.subtype || null;
+      const handraiser = ix.handraiser != null ? !!ix.handraiser : type === 'Contact Form';
+      const funnel = ix.funnelStage || (type === 'Contact Form' || subtype === 'Pricing Page' ? 'BOFU' : 'MOFU');
+      return {id: String(t.id), name: (p.hs_course_name || '').trim() || '(no name)', type, subtype, cost: num(p.cost), funnel, handraiser, created: toDay(p.hs_createdate)};
+    });
+    const out = tpMembers.map((m) => {
+      const p = m.properties;
+      return {
+        id: String(m.id),
+        tp: String(p.touchpoint_id),
+        c: byMember[String(m.id)] || null,
+        email: p.hs_name ? String(p.hs_name).toLowerCase() : null,
+        d: p.touchpoint_engaged_date ? String(p.touchpoint_engaged_date).slice(0, 10) : toDay(p.hs_createdate),
+        s: p.touchpoint_member_status || null,
+        a: /approximate/i.test(p.touchpoint_notes || '') ? 1 : 0,
+        src: p.engagement_source || null,
+        lc: p.lifecycle_stage || null
+      };
+    });
+    log(`${touchpoints.length} touchpoint(s), ${out.length} touchpoint member(s), ${out.filter((m) => !m.c).length} without a linked contact`);
+    return {touchpoints, members: out};
+  } catch (e) {
+    log(`touchpoints unavailable: ${e.message.slice(0, 160)}`);
+    return {touchpoints: [], members: []};
+  }
+}
+
 async function associations(from, to, ids) {
   const map = {};
   for (const part of chunk([...new Set(ids)], 1000)) {
@@ -385,6 +445,11 @@ async function main() {
     log(`${ev.name}: ${ev.pages.length} page(s), ${ev.emails.length} email(s), ${ev.lists.length} list(s), ${ev.forms.length} form(s), ${influenced ? influenced.length : 'n/a'} influenced`);
   }
 
+  log('touchpoints');
+  const tpData = await touchpointData();
+  const eventUniverse = new Set(universe);
+  for (const m of tpData.members) if (m.c) universe.add(m.c);
+
   log('captured contacts');
   const eventNames = new Set(events.map((e) => e.name));
   const rawCaptured = await searchAll('contacts', [{filters: [{propertyName: 'blinq_campaigns', operator: 'HAS_PROPERTY'}]}], CONTACT_PROPS);
@@ -410,6 +475,14 @@ async function main() {
   const stageLabels = Object.fromEntries(stageOptions.map((o) => [o.value, o.label.trim()]));
   const companyTypeLabels = Object.fromEntries(companyTypeOptions.map((o) => [o.value, o.label.trim()]));
   const contactTypeLabels = Object.fromEntries(contactTypeOptions.map((o) => [o.value, o.label.trim()]));
+
+  // Touchpoint Members with no contact link fall back to the email in their Name.
+  const memberEmails = [...new Set(tpData.members.filter((m) => !m.c && m.email && !byEmail[m.email]).map((m) => m.email))];
+  for (const part of chunk(memberEmails, 100)) {
+    const r = await hs('/crm/v3/objects/contacts/batch/read', {method: 'POST', body: {idProperty: 'email', inputs: part.map((id) => ({id})), properties: CONTACT_PROPS}});
+    for (const c of (r && r.results) || []) { rawByEmail.push(c); if (c.properties.email) byEmail[String(c.properties.email).toLowerCase()] = String(c.id); }
+  }
+  for (const m of tpData.members) if (!m.c && m.email) m.c = byEmail[m.email] || null;
 
   const allRaw = [...allRawSoFar, ...rawByEmail];
   const companyIds = allRaw.map((c) => c.properties.associatedcompanyid).filter(Boolean);
@@ -460,7 +533,10 @@ async function main() {
   let meetings = [];
   if (contactIds.length) {
     log(`deals and meetings for ${contactIds.length} contact(s)`);
-    const [dealContacts, meetingContacts] = await Promise.all([associations('contacts', 'deals', contactIds), associations('contacts', 'meetings', contactIds)]);
+    // Meetings matter only for events; deals for events and touchpoints alike.
+    const touched = new Set(resolved.map((t) => t.id));
+    const eventContactIds = contactIds.filter((id) => eventUniverse.has(id) || capturedIds.has(id) || touched.has(id));
+    const [dealContacts, meetingContacts] = await Promise.all([associations('contacts', 'deals', contactIds), associations('contacts', 'meetings', eventContactIds)]);
 
     const stageLabel = {};
     const pipes = await hs('/crm/v3/pipelines/deals');
@@ -504,7 +580,7 @@ async function main() {
   }
   // Keep only what any event can credit: deals still open, or closed, on or after the earliest event date,
   // and meetings created on or after it. Older history only makes the page heavier.
-  const earliest = events.map((e) => e.eventDate).filter(Boolean).sort()[0];
+  const earliest = [...events.map((e) => e.eventDate), ...tpData.members.map((m) => m.d)].filter(Boolean).sort()[0];
   if (earliest) {
     const d0 = deals.length, m0 = meetings.length;
     deals = deals.filter((d) => !d.isClosed || !d.closedate || d.closedate >= earliest);
@@ -521,7 +597,10 @@ async function main() {
     portalId,
     reports: {blinqTags: process.env.REPORT_BLINQ_TAGS || null, contactsByStage: process.env.REPORT_CONTACTS_BY_STAGE || null},
     stageOrder: stageOptions.map((o) => o.label.trim()),
-    events, contacts, touches: resolved, deals, meetings
+    events, contacts, touches: resolved, deals, meetings,
+    touchpoints: tpData.touchpoints,
+    // Compact: tp touchpoint id, c contact id, d engaged day, s status, a approximate date (1/0), src engagement source, lc lifecycle stage then
+    members: tpData.members.filter((m) => m.c && contacts[m.c]).map((m) => ({id: m.id, tp: m.tp, c: m.c, d: m.d, s: m.s, a: m.a, src: m.src, lc: m.lc ? (stageLabels[m.lc] || m.lc).trim() : null}))
   };
   // Send ids are only needed here; keep the page lean.
   for (const ev of data.events) for (const em of ev.emails) delete em.sendIds;

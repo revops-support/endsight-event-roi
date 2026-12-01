@@ -26,7 +26,9 @@
         "pageUrlContains": [
           "get.endsight.net/lets-talk"
         ]
-      }
+      },
+      "funnelStage": "BOFU",
+      "handraiser": true
     },
     {
       "touchpointId": "609271796885",
@@ -43,7 +45,9 @@
           "https://www.endsight.net/packaging-and-pricing"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "BOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609241488277",
@@ -60,7 +64,9 @@
           "https://www.endsight.net/sec/packaging-and-pricing"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "BOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609271919257",
@@ -77,7 +83,9 @@
           "https://www.endsight.net/why-choose-endsight"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609272104990",
@@ -95,7 +103,9 @@
           "ai office hours"
         ],
         "formNames": "MASTER: Dev Webinar, MASTER: Short Dev Webinar"
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609272043896",
@@ -113,7 +123,9 @@
           "cybersecurity office hours"
         ],
         "formNames": "MASTER: Endsight Security Office Hours"
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609271797011",
@@ -136,7 +148,9 @@
         "pageUrlExcludes": [
           "hr-summit"
         ]
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609271857957",
@@ -153,7 +167,9 @@
           "https://www.endsight.net/cybersecurity-consultation"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609272043899",
@@ -170,7 +186,9 @@
           "https://www.endsight.net/ai"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609272043902",
@@ -187,7 +205,9 @@
           "https://www.endsight.net/architecture-it-support-services"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609272043904",
@@ -204,7 +224,9 @@
           "https://www.endsight.net/it-support-construction"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609272043907",
@@ -221,7 +243,9 @@
           "https://www.endsight.net/managed-it-services-for-law-firms"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609271797018",
@@ -238,7 +262,9 @@
           "https://www.endsight.net/industries/it-services-for-non-profits"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609241488294",
@@ -255,7 +281,9 @@
           "https://www.endsight.net/it-services-for-finance"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609241550373",
@@ -272,7 +300,9 @@
           "https://www.endsight.net/wine"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609271919288",
@@ -289,7 +319,9 @@
           "https://www.endsight.net/bay-area-it-support-services"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609271919289",
@@ -306,7 +338,9 @@
           "https://www.endsight.net/napa-it-support-services"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609272105012",
@@ -323,7 +357,9 @@
           "https://www.endsight.net/locations/it-services-orange-county"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609271797033",
@@ -340,7 +376,9 @@
           "https://www.endsight.net/outsourced-it-sacramento"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609271857983",
@@ -357,7 +395,9 @@
           "https://www.endsight.net/san-diego"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     },
     {
       "touchpointId": "609241488302",
@@ -374,7 +414,9 @@
           "https://www.endsight.net/hawaii-law-firms"
         ],
         "pageIds": []
-      }
+      },
+      "funnelStage": "MOFU",
+      "handraiser": false
     }
   ],
   "pageSegments": {
@@ -387,5 +429,6 @@
   "liveSince": "2026-11-24",
   "excludeEmailDomains": [
     "revopsglobal.com"
-  ]
+  ],
+  "_hardEngagement": "Hard engagement = a Touchpoint Member on a handraiser touchpoint or a BOFU touchpoint (Endsight Touchpoint Index columns Is Handraiser and Funnel Stage). Touchpoints added later without an entry here default by type: Contact Form = handraiser and BOFU, Pricing Page = BOFU."
 }
