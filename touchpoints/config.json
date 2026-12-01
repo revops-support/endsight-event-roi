@@ -22,7 +22,10 @@
           "lets talk",
           "lets-talk"
         ],
-        "formNames": "MASTER: Start a Conversation"
+        "formNames": "MASTER: Start a Conversation",
+        "pageUrlContains": [
+          "get.endsight.net/lets-talk"
+        ]
       }
     },
     {
@@ -36,7 +39,9 @@
         "pageTitles": [
           "Packaging and Pricing - Endsight"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/packaging-and-pricing"
+        ],
         "pageIds": []
       }
     },
@@ -51,7 +56,9 @@
         "pageTitles": [
           "Packaging and Pricing (MSSP)"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/sec/packaging-and-pricing"
+        ],
         "pageIds": []
       }
     },
@@ -66,7 +73,9 @@
         "pageTitles": [
           "Why Choose the Team at Endsight"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/why-choose-endsight"
+        ],
         "pageIds": []
       }
     },
@@ -123,7 +132,10 @@
           "cyber training",
           "end-user cybersecurity"
         ],
-        "formNames": "MASTER: Cyber Security Training 2.0 Webpage"
+        "formNames": "MASTER: Cyber Security Training 2.0 Webpage",
+        "pageUrlExcludes": [
+          "hr-summit"
+        ]
       }
     },
     {
@@ -137,7 +149,9 @@
         "pageTitles": [
           "Cybersecurity Consulting"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/cybersecurity-consultation"
+        ],
         "pageIds": []
       }
     },
@@ -152,7 +166,9 @@
         "pageTitles": [
           "AI Consulting, Deployment & Training | Endsight"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/ai"
+        ],
         "pageIds": []
       }
     },
@@ -167,7 +183,9 @@
         "pageTitles": [
           "IT Support for Architecture Firms | Endsight"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/architecture-it-support-services"
+        ],
         "pageIds": []
       }
     },
@@ -182,7 +200,9 @@
         "pageTitles": [
           "Reliable IT Support for Construction Companies | Endsight"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/it-support-construction"
+        ],
         "pageIds": []
       }
     },
@@ -197,7 +217,9 @@
         "pageTitles": [
           "Managed IT Services for Law Firms"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/managed-it-services-for-law-firms"
+        ],
         "pageIds": []
       }
     },
@@ -212,7 +234,9 @@
         "pageTitles": [
           "IT Support for Nonprofits | Managed IT Services | Endsight"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/industries/it-services-for-non-profits"
+        ],
         "pageIds": []
       }
     },
@@ -227,7 +251,9 @@
         "pageTitles": [
           "IT Services for Finance | Endsight"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/it-services-for-finance"
+        ],
         "pageIds": []
       }
     },
@@ -242,7 +268,9 @@
         "pageTitles": [
           "Winery IT Support & AI | Napa, Sonoma, Bay Area | Endsight"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/wine"
+        ],
         "pageIds": []
       }
     },
@@ -257,7 +285,9 @@
         "pageTitles": [
           "IT Support Services Bay Area | Endsight"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/bay-area-it-support-services"
+        ],
         "pageIds": []
       }
     },
@@ -272,7 +302,9 @@
         "pageTitles": [
           "Napa Valley IT Support | Fast, Reliable Outsourced IT Support Services"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/napa-it-support-services"
+        ],
         "pageIds": []
       }
     },
@@ -287,7 +319,9 @@
         "pageTitles": [
           "Managed IT Services Orange County | Endsight"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/locations/it-services-orange-county"
+        ],
         "pageIds": []
       }
     },
@@ -302,7 +336,9 @@
         "pageTitles": [
           "Outsourced IT Sacramento | Endsight"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/outsourced-it-sacramento"
+        ],
         "pageIds": []
       }
     },
@@ -317,7 +353,9 @@
         "pageTitles": [
           "Managed IT Services San Diego | Endsight"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/san-diego"
+        ],
         "pageIds": []
       }
     },
@@ -332,9 +370,22 @@
         "pageTitles": [
           "Managed IT Services for Hawaiian Law Firms"
         ],
-        "urls": [],
+        "urls": [
+          "https://www.endsight.net/hawaii-law-firms"
+        ],
         "pageIds": []
       }
     }
+  ],
+  "pageSegments": {
+    "namePrefix": "TMP TP Backfill |",
+    "listIdFrom": 7899,
+    "listIdTo": 8071,
+    "folderId": 252606983,
+    "_note": "Static contact segments, one per page per month (PAGE_VIEW of the page URL in that month, Jan 1 to Nov 23, 2026). Endsight is on Professional, so dated page views are not available through the API; these give month-level dates."
+  },
+  "liveSince": "2026-11-24",
+  "excludeEmailDomains": [
+    "revopsglobal.com"
   ]
 }

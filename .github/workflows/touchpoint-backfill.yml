@@ -1,8 +1,10 @@
 name: Touchpoint backfill pull
 
-# One-off, run by hand. Pulls 2026 page views and form fills for every touchpoint in
-# touchpoints/config.json and writes a review sheet. It reads HubSpot only; it creates nothing.
-# The output holds contact data, so it is kept as a short-lived run artifact, never committed.
+# One-off, run by hand. Builds 2026 Touchpoint Member records for every touchpoint in
+# touchpoints/config.json (form submissions, plus page views from the temporary monthly segments),
+# creates them when "create" is true, then deletes the temporary segments when "cleanup" is true.
+# Reruns skip anything already created. The report holds contact data, so it is kept as a
+# short-lived run artifact, never committed.
 
 on:
   workflow_dispatch:
@@ -11,6 +13,14 @@ on:
         description: 'Start date (YYYY-MM-DD)'
         default: '2026-01-01'
         required: true
+      create:
+        description: 'Create the Touchpoint Member records'
+        type: boolean
+        default: true
+      cleanup:
+        description: 'Delete the temporary page-view segments afterwards'
+        type: boolean
+        default: true
 
 jobs:
   pull:
@@ -26,6 +36,8 @@ jobs:
         env:
           HUBSPOT_TOKEN: ${{ secrets.ENDSIGHT_HUBSPOT_TOKEN }}
           SINCE: ${{ inputs.since }}
+          CREATE: ${{ inputs.create }}
+          CLEANUP: ${{ inputs.cleanup }}
           OUT_DIR: out
       - name: Save the review sheet
         if: always()
