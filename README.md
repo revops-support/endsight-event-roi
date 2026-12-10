@@ -25,6 +25,15 @@ Five tabs: Overview, Touchpoints, Events, Engagement trend, Attribution. All but
 
 Hot engagement = a member on a handraiser or bottom-of-funnel touchpoint, set per touchpoint in `touchpoints/config.json` (`funnelStage`, `handraiser`); everything else is warm. Source and source detail come from the member's Engagement source and Engagement source detail. Members from `excludeEmailDomains` (revopsglobal.com, endsight.net) are left out. The pull needs `crm.objects.services.read` and `crm.objects.courses.read` on the Endsight key; without them the touchpoint tabs show a notice and the Events tab still works.
 
+### Marketing performance page
+
+A second page built from the same nightly data by `src/cockpit.html` (template `endsight/endsight-marketing-performance.html`). It replaces Allison's Marketing Performance Cockpit: Overview, Return on spend (the 3x goal), Channels, Pipeline & attribution, Webinars & events, 2027 plan, and Checks & data quality.
+
+- Sales Pipeline deals only. Recurring (MRR) and project (one-time) dollars are never added together; the only combined figure is first-year value, recurring MRR x 12/24/36 + project.
+- Class from Deal Record Type, with a deal-name fallback, else Unclassified. Category from Deal Source Category. Lost includes the No Show stage.
+- Touches are Touchpoint Members for any contact on the deal, before the deal was created (or closed). Credit models: linear, U-shaped 40/40/20, first, last.
+- Spend comes from the HubDB table `endsight_marketing_spend` in Endsight's portal, so no spend figure sits in this repo. The pull needs the `hubdb` scope on the Endsight key; without it the return figures show blank and the page says why. Edit spend in HubDB and publish the table; the next refresh picks it up.
+
 ### Events tab
 
 For each HubSpot campaign with an **Event date**, over a 30, 60, 90 or 180-day credit window after that date:
@@ -78,6 +87,7 @@ Settings > Integrations > Private Apps > Create. Scopes:
 - `marketing.campaigns.read`
 - `forms` (form submissions)
 - `content` (marketing email stats, open and click events, page URLs; HubSpot has no read-only version)
+- `hubdb` (marketing spend for the marketing performance page)
 
 Meetings are read through the contacts association. If the first run fails with a 403 on meetings, add the meetings read scope that HubSpot names in the error. The `content` scope also covers reading page URLs.
 

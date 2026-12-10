@@ -6,7 +6,8 @@
 //   dist/hubspot/<name>-data-<stamp>-<n>.html  one partial per chunk, each well under HubSpot's 1.5 MiB limit
 //   dist/hubspot/manifest.json          upload order for publish-hubspot.mjs
 // Optional: DATA (default data/data.json), OUT_DIR (default dist), OUTPUT_PATH (also copy index.html here),
-// HUBSPOT_TEMPLATE_PATH (default endsight/endsight-event-roi.html), REFRESH_ENDPOINT (shows the Refresh button).
+// HUBSPOT_TEMPLATE_PATH (default endsight/endsight-event-roi.html), REFRESH_ENDPOINT (shows the Refresh button),
+// TEMPLATE_SRC (default src/template.html; src/cockpit.html builds the marketing performance page), TEMPLATE_LABEL.
 
 import {readFile, writeFile, mkdir, copyFile, rm} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -17,7 +18,9 @@ const OUT_DIR = process.env.OUT_DIR || 'dist';
 const TEMPLATE_PATH = process.env.HUBSPOT_TEMPLATE_PATH || 'endsight/endsight-event-roi.html';
 const CHUNK_CHARS = Number(process.env.CHUNK_CHARS || 1_000_000); // HubSpot rejects coded files over 1.5 MiB
 
-const template = await readFile('src/template.html', 'utf8');
+const TEMPLATE_SRC = process.env.TEMPLATE_SRC || 'src/template.html';
+const LABEL = process.env.TEMPLATE_LABEL || 'Endsight Event ROI';
+const template = await readFile(TEMPLATE_SRC, 'utf8');
 const logo = (await readFile('src/logo.png')).toString('base64');
 const data = JSON.parse(await readFile(DATA, 'utf8'));
 
@@ -66,7 +69,7 @@ const parts = chunks.map((c, n) => ({path: `${dir ? dir + '/' : ''}${base}-data-
   chunkTag(c)
 ].join('\n')}));
 const hubspot = [
-  '<!--\n    templateType: page\n    isAvailableForNewContent: true\n    label: Endsight Event ROI\n-->',
+  `<!--\n    templateType: page\n    isAvailableForNewContent: true\n    label: ${LABEL}\n-->`,
   '{% raw %}',
   page
     .replace('<!--__DATA__-->', () => '{% endraw %}' + parts.map((p) => `{% include "/${p.path}" %}`).join('\n') + '{% raw %}')

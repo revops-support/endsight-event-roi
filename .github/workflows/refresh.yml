@@ -41,3 +41,17 @@ jobs:
         run: node scripts/publish-hubspot.mjs
         env:
           HUBSPOT_PUBLISH_TOKEN: ${{ secrets.REVOPS_HUBSPOT_CONTENT_TOKEN }}
+      # Second page from the same data: the marketing performance cockpit (src/cockpit.html).
+      - name: Build the marketing performance page
+        run: node scripts/render.mjs
+        env:
+          TEMPLATE_SRC: src/cockpit.html
+          TEMPLATE_LABEL: Endsight Marketing Performance
+          HUBSPOT_TEMPLATE_PATH: endsight/endsight-marketing-performance.html
+          OUT_DIR: dist-cockpit
+          REFRESH_ENDPOINT: ${{ vars.REFRESH_ENDPOINT }}
+      - name: Publish the marketing performance page
+        run: node scripts/publish-hubspot.mjs
+        env:
+          OUT_DIR: dist-cockpit
+          HUBSPOT_PUBLISH_TOKEN: ${{ secrets.REVOPS_HUBSPOT_CONTENT_TOKEN }}

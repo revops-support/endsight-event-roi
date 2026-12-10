@@ -360,11 +360,108 @@ async function touchpointData() {
       };
     });
     log(`${touchpoints.length} touchpoint(s), ${out.length} touchpoint member(s), ${out.filter((m) => !m.c).length} without a linked contact`);
-    return {touchpoints, members: out};
+    const stats = {members: members.length, noTouchpointId: members.filter((m) => !m.properties.touchpoint_id).length,
+      excluded: members.length - tpMembers.length - members.filter((m) => !m.properties.touchpoint_id).length,
+      noContactLink: out.filter((m) => !m.c).length, noSource: out.filter((m) => !m.src).length,
+      attended: out.filter((m) => m.s === 'Attended').length};
+    return {touchpoints, members: out, stats};
   } catch (e) {
     log(`touchpoints unavailable: ${e.message.slice(0, 160)}`);
-    return {touchpoints: [], members: []};
+    return {touchpoints: [], members: [], stats: null};
   }
+}
+
+// ---- Marketing spend: HubDB table in Endsight's portal, so the figures never sit in this public repo ----
+// Needs the `hubdb` scope on the Endsight key. Columns: line_name, cost_type (program/comp),
+// basis (actual/estimate/plan), period_start, period_end (YYYY-MM-DD), amount.
+async function spendRows() {
+  const table = process.env.SPEND_HUBDB_TABLE || 'endsight_marketing_spend';
+  const out = [];
+  let after = '';
+  do {
+    const r = await hs(`/cms/v3/hubdb/tables/${encodeURIComponent(table)}/rows?limit=100${after ? '&after=' + after : ''}`);
+    for (const row of r.results || []) {
+      const v = row.values || {};
+      const opt = (x) => (x && typeof x === 'object' ? x.name || x.label : x);
+      const day = (x) => (typeof x === 'number' ? new Date(x).toISOString().slice(0, 10) : String(x || '').slice(0, 10));
+      out.push({line: v.line_name || null, type: opt(v.cost_type), basis: opt(v.basis), start: day(v.period_start), end: day(v.period_end), amount: num(v.amount)});
+    }
+    after = r.paging?.next?.after || '';
+  } while (after);
+  return out;
+}
+
+// ---- Marketing cockpit: every Sales Pipeline deal of the year, classified the way Allison's cockpit does ----
+// Class (record_type): MSP/MSSP -> Recurring, Scoped Project -> Project, both -> Multi-type;
+// blank: name with MSP/MSSP -> Recurring, with "Project" -> Project; otherwise Unclassified.
+// Category (deal_source_category): M Marketing Generated, I Sales Generated/Marketing Influenced, S Sales Generated, U blank.
+// Status: won = closed won; lost = closed lost or the No Show stage; open = everything else.
+async function cockpitData(year) {
+  const yearStartMs = String(Date.parse(new Date(`${year}-01-01T00:00:00Z`).toISOString()) + tzOffsetMs(`${year}-01-01`));
+  const [catOpts, rtOpts, srcOpts] = await Promise.all([
+    propertyOptions('deals', 'deal_source_category'), propertyOptions('deals', 'record_type'), propertyOptions('contacts', 'hs_analytics_source')]);
+  const label = (opts, v) => { const o = opts.find((x) => x.value === v); return o ? o.label.trim() : v; };
+  const pipes = await hs('/crm/v3/pipelines/deals');
+  const sales = ((pipes && pipes.results) || []).find((p) => p.id === 'default');
+  const stageLabel = Object.fromEntries(((sales && sales.stages) || []).map((s) => [s.id, s.label.trim()]));
+  const noShow = new Set(((sales && sales.stages) || []).filter((s) => /no[\s-]*show/i.test(s.label)).map((s) => s.id));
+  const props = ['dealname', 'amount_in_home_currency', 'dealstage', 'hs_is_closed_won', 'hs_is_closed', 'createdate', 'closedate',
+    'deal_source_category', 'record_type', 'dealtype', 'hubspot_owner_id', 'hs_analytics_source', 'num_associated_contacts', 'pipeline'];
+  const raw = await searchAll('deals', [
+    {filters: [{propertyName: 'pipeline', operator: 'EQ', value: 'default'}, {propertyName: 'createdate', operator: 'GTE', value: yearStartMs}]},
+    {filters: [{propertyName: 'pipeline', operator: 'EQ', value: 'default'}, {propertyName: 'hs_is_closed_won', operator: 'EQ', value: 'true'}, {propertyName: 'closedate', operator: 'GTE', value: yearStartMs}]}
+  ], props);
+  const seen = new Set();
+  const deals = [];
+  for (const d of raw) {
+    if (seen.has(String(d.id))) continue; seen.add(String(d.id));
+    const p = d.properties;
+    const types = list(p.record_type).map((v) => label(rtOpts, v));
+    const rec = types.some((t) => /^(MSP|MSSP)$/i.test(t)), proj = types.some((t) => /scoped project/i.test(t));
+    let cls = rec && proj ? 'Multi-type' : rec ? 'Recurring' : proj ? 'Project' : null;
+    const name = p.dealname || '(no name)';
+    if (!cls) cls = /\bMSS?P\b/i.test(name) ? 'Recurring' : /project/i.test(name) ? 'Project' : 'Unclassified';
+    const catLabel = p.deal_source_category ? label(catOpts, p.deal_source_category) : '';
+    const cat = /^marketing generated$/i.test(catLabel) ? 'M' : /influenced/i.test(catLabel) ? 'I' : /^sales generated$/i.test(catLabel) ? 'S' : catLabel ? 'O' : 'U';
+    const wonD = yes(p.hs_is_closed_won), closed = yes(p.hs_is_closed);
+    const st = wonD ? 'won' : (closed || noShow.has(p.dealstage)) ? 'lost' : 'open';
+    const cd = toDay(p.createdate);
+    deals.push({id: String(d.id), name, cat, catLabel: catLabel || null, cls, recordType: types.join('; ') || null, dealtype: p.dealtype || null,
+      amt: num(p.amount_in_home_currency), st, stage: stageLabel[p.dealstage] || p.dealstage || null, cd, cl: (wonD || st === 'lost') ? toDay(p.closedate) : null,
+      owner: p.hubspot_owner_id || null, src: cd < `${year}-01-01` ? '(pre-' + year + ')' : (p.hs_analytics_source || null), nC: num(p.num_associated_contacts) || 0, c: []});
+  }
+  const byId = Object.fromEntries(deals.map((d) => [d.id, d]));
+  if (deals.length) {
+    const map = await associations('deals', 'contacts', deals.map((d) => d.id)); // contact id -> deal ids
+    for (const [cid, ids] of Object.entries(map)) for (const id of ids) if (byId[id]) byId[id].c.push(cid);
+  }
+  let owners = {};
+  try {
+    let after;
+    do {
+      const r = await hs(`/crm/v3/owners?limit=500${after ? '&after=' + after : ''}`);
+      for (const o of (r && r.results) || []) owners[String(o.id)] = [o.firstName, o.lastName].filter(Boolean).join(' ') || o.email || String(o.id);
+      after = r && r.paging && r.paging.next && r.paging.next.after;
+    } while (after);
+  } catch (e) { log(`owners unavailable (${e.message.slice(0, 80)}); reps show as ids`); owners = {}; }
+  // New contacts this year by Original Traffic Source: one count per source.
+  const newContacts = {};
+  for (const v of [...srcOpts.map((o) => o.value), null]) {
+    const filters = [{propertyName: 'createdate', operator: 'GTE', value: yearStartMs},
+      v ? {propertyName: 'hs_analytics_source', operator: 'EQ', value: v} : {propertyName: 'hs_analytics_source', operator: 'NOT_HAS_PROPERTY'}];
+    const r = await hs('/crm/v3/objects/contacts/search', {method: 'POST', body: {filterGroups: [{filters}], properties: ['createdate'], limit: 1}});
+    const n = (r && r.total) || 0;
+    if (n) newContacts[v || ''] = n;
+  }
+  log(`cockpit: ${deals.length} Sales Pipeline deal(s) for ${year}, ${deals.filter((d) => d.st === 'won').length} won, ${Object.values(newContacts).reduce((a, b) => a + b, 0)} new contact(s)`);
+  return {year, deals, owners, newContacts, sourceLabels: Object.fromEntries(srcOpts.map((o) => [o.value, o.label.trim()]))};
+}
+// Offset of TIME_ZONE from UTC at midnight on a day, in ms (so a Pacific day starts at 08:00Z).
+function tzOffsetMs(day) {
+  const d = new Date(day + 'T12:00:00Z');
+  const local = new Date(d.toLocaleString('en-US', {timeZone: TIME_ZONE}));
+  const utc = new Date(d.toLocaleString('en-US', {timeZone: 'UTC'}));
+  return utc - local;
 }
 
 async function associations(from, to, ids) {
@@ -592,6 +689,25 @@ async function main() {
   }
   log(`${deals.length} deal(s), ${meetings.length} meeting(s), ${resolved.length} touch(es), ${contactIds.length} contact record(s)`);
 
+  log('cockpit');
+  let cockpit = null;
+  try {
+    cockpit = await cockpitData(Number(process.env.COCKPIT_YEAR || today.slice(0, 4)));
+    // Contact create dates for U-shaped credit (lead-create touch): only contacts on cockpit deals that have touches.
+    const memberContacts = new Set(tpData.members.map((m) => m.c).filter(Boolean));
+    const need = [...new Set(cockpit.deals.flatMap((d) => d.c).filter((cid) => memberContacts.has(cid)))];
+    const recs = need.length ? await batchRead('contacts', need, ['createdate']) : [];
+    cockpit.contactCreated = Object.fromEntries(recs.map((c) => [String(c.id), toDay(c.properties.createdate)]));
+    // Names for deal contacts the rest of the page does not already hold.
+    const unnamed = [...new Set(cockpit.deals.flatMap((d) => d.c))].filter((cid) => !contacts[cid]);
+    const named = unnamed.length ? await batchRead('contacts', unnamed, ['firstname', 'lastname', 'email']) : [];
+    cockpit.contactNames = Object.fromEntries(named.map((c) => [String(c.id), [c.properties.firstname, c.properties.lastname].filter(Boolean).join(' ').trim() || c.properties.email || String(c.id)]));
+  } catch (e) { log(`cockpit data unavailable: ${e.message.slice(0, 200)}`); }
+  if (cockpit) {
+    try { cockpit.spend = await spendRows(); log(`spend: ${cockpit.spend.length} HubDB row(s)`); }
+    catch (e) { cockpit.spend = []; log(`spend unavailable (add the hubdb scope to the Endsight key): ${e.message.slice(0, 160)}`); }
+  }
+
   const data = {
     generatedAt: new Date().toISOString(),
     today,
@@ -602,6 +718,8 @@ async function main() {
     stageOrder: stageOptions.map((o) => o.label.trim()),
     events, contacts, touches: resolved, deals, meetings,
     touchpoints: tpData.touchpoints,
+    touchpointStats: tpData.stats || null,
+    cockpit,
     // Compact: tp touchpoint id, c contact id, d engaged day, s status, a approximate date (1/0), src engagement source, lc lifecycle stage then
     members: tpData.members.filter((m) => m.c && contacts[m.c]).map((m) => ({id: m.id, tp: m.tp, c: m.c, d: m.d, s: m.s, a: m.a, src: m.src, sd: m.sd, lc: m.lc ? (stageLabels[m.lc] || m.lc).trim() : null}))
   };

@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Marketing Performance | Endsight</title>
+<!--HUBSPOT_HEAD-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<style>
+  :root {
+    --blue: #0055A5;
+    --blue-dark: #003F7D;
+    --blue-soft: #E8F0F9;
+    --blue-mid: #8FB3DB;
+    --yellow: #FFD204;
+    --ink: #1B2430;
+    --muted: #5B6676;
+    --line: #E3E7ED;
+    --panel: #FFFFFF;
+    --bg: #F6F8FB;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: "Lexend Deca", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 300; font-size: 15px; line-height: 1.5; }
+  body.drawer-open { overflow: hidden; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 16px 48px; }
+  header.top { background: var(--panel); border-bottom: 4px solid var(--yellow); }
+  header.top .wrap:not(.tabs) { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding-top: 16px; padding-bottom: 16px; }
+  .logo { height: 34px; width: auto; display: block; }
+  .title { font-size: 20px; font-weight: 500; color: var(--blue); margin: 0; flex: 1 1 auto; letter-spacing: -0.01em; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; }
+  .controls label, .controls .ctl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .btn { font: inherit; font-weight: 400; color: #fff; background: var(--blue); border: 1px solid var(--blue); border-radius: 8px; padding: 8px 16px; cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+  .btn:disabled { background: var(--blue-soft); border-color: var(--line); color: var(--muted); cursor: progress; }
+  .asof .rs { margin-left: 6px; color: var(--ink); }
+  @media (max-width: 600px) { .controls .ctl > span { display: none; } }
+  .asof .rs.bad { color: #A23B2A; }
+  select { font: inherit; font-weight: 400; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 32px 8px 10px; min-width: 180px; appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+  .takeaway { font-size: 19px; font-weight: 300; line-height: 1.5; margin: 28px 0 8px; }
+  .takeaway .nl { font-weight: 500; }
+  .asof { font-size: 12px; color: var(--muted); }
+  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 36px 0 4px; }
+  h2 { font-size: 17px; font-weight: 500; margin: 0; display: flex; align-items: center; gap: 10px; }
+  h2::before { content: ""; width: 4px; height: 18px; background: var(--blue); border-radius: 2px; }
+  .hs-link { font-size: 13px; font-weight: 400; white-space: nowrap; }
+  .hs-link::after { content: " \2197"; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; min-width: 0; }
+  .card h3 { font-size: 12px; font-weight: 400; color: var(--muted); margin: 0 0 6px; display: flex; justify-content: space-between; gap: 8px; }
+  .card.hero { border-top: 3px solid var(--blue); }
+  .big { font-size: 30px; font-weight: 400; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .big.small { font-size: 17px; line-height: 1.6; color: var(--muted); }
+  .note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  /* A number that opens the records behind it */
+  .nl { font: inherit; color: var(--blue); background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(0, 85, 165, .3); text-underline-offset: 4px; text-decoration-thickness: 1px; font-variant-numeric: tabular-nums; text-align: inherit; }
+  .nl:hover { text-decoration-color: var(--blue); }
+  .big .nl { text-decoration-thickness: 2px; }
+  a.nl::after { content: none; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px 14px; margin-top: 14px; }
+  .metric .lab { font-size: 12px; color: var(--muted); }
+  .metric .val { font-size: 17px; font-weight: 400; }
+  .chart { position: relative; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .chips span b { font-weight: 400; }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-weight: 400; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--line); padding: 8px 10px; white-space: nowrap; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  td .subl { display: block; font-size: 12px; color: var(--muted); }
+  .wide td:first-child { min-width: 220px; }
+  .pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--blue-soft); color: var(--blue-dark); white-space: nowrap; }
+  .pill.follow { background: #FFF6CC; color: #6B5600; }
+  .empty { color: var(--muted); font-size: 13px; padding: 10px 0 2px; }
+  details.defs { margin-top: 40px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; }
+  summary { cursor: pointer; font-weight: 400; }
+  dl { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 8px 20px; margin: 14px 0 4px; font-size: 14px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  footer { margin-top: 24px; font-size: 12px; color: var(--muted); }
+
+  /* Drill-down panel */
+  .backdrop { position: fixed; inset: 0; background: rgba(27, 36, 48, .35); z-index: 40; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(1000px, 100vw); background: var(--panel); z-index: 41; display: flex; flex-direction: column; box-shadow: -12px 0 32px rgba(27, 36, 48, .18); }
+  .drawer-head { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; padding: 20px 22px 12px; border-bottom: 1px solid var(--line); }
+  .drawer-head h2 { font-size: 18px; }
+  .drawer-head h2::before { display: none; }
+  .drawer-head p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+  .drawer-close { font: inherit; font-size: 22px; line-height: 1; border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 8px; width: 36px; height: 36px; cursor: pointer; flex: none; }
+  .drawer-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 22px; font-size: 13px; color: var(--muted); }
+  .hs-btn { display: inline-block; font-size: 13px; font-weight: 400; color: #fff; background: var(--blue); border-radius: 8px; padding: 7px 12px; }
+  .hs-btn:hover { text-decoration: none; background: var(--blue-dark); }
+  .hs-btn::after { content: " \2197"; }
+  .drawer-body { overflow: auto; padding: 0 22px 24px; flex: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .drawer { animation: slide .18s ease-out; }
+    @keyframes slide { from { transform: translateX(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+  }
+
+  @media (max-width: 560px) {
+    .title { flex-basis: 100%; }
+    select { min-width: 0; width: 100%; }
+    .controls, .controls label { width: 100%; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .card { padding: 14px; }
+    .big { font-size: 24px; }
+    dl { grid-template-columns: 1fr; }
+    dd { margin-bottom: 8px; }
+    .drawer-head, .drawer-bar { padding-left: 16px; padding-right: 16px; }
+    .drawer-body { padding: 0 16px 24px; }
+  }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .facts b { font-weight: 400; color: var(--ink); }
+  table.matrix th, table.matrix td { text-align: right; }
+  table.matrix th:first-child, table.matrix td:first-child { text-align: left; }
+  table.matrix tr.total td { font-weight: 400; border-top: 1px solid var(--line); }
+  .tier { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tier.Attended { background: var(--blue); color: #fff; }
+  .tier.Engaged { background: var(--blue-soft); color: var(--blue-dark); }
+  .tier.Targeted { background: #EEF1F5; color: var(--muted); }
+  .credit { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; white-space: nowrap; background: var(--blue-soft); color: var(--blue-dark); }
+  .credit.influenced { background: #FFF6CC; color: #6B5600; }
+  .touches { font-size: 12px; color: var(--muted); display: inline-block; min-width: 280px; }
+  .warn { background: #FFF8DB; border: 1px solid #F2DA6B; color: #5E4B00; border-radius: var(--radius); padding: 10px 14px; font-size: 13px; margin: 12px 0 0; }
+  .tabs { display: flex; gap: 4px; overflow-x: auto; padding-top: 0; padding-bottom: 0; scrollbar-width: none; }
+  .tabs button { font: inherit; font-weight: 400; font-size: 14px; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px 9px; cursor: pointer; white-space: nowrap; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected="true"] { color: var(--blue); border-bottom-color: var(--blue); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 6px; }
+  .toolbar select { min-width: 170px; }
+  .vchart { height: 280px; }
+  .nw, .nw .subl { white-space: nowrap; }
+  #t-src-table th:nth-child(5), #t-src-table td:nth-child(5) { text-align: left; padding-left: 24px; }
+  .hard { display: inline-block; font-size: 11px; padding: 0 7px; border-radius: 999px; background: #C2410C; color: #fff; margin-left: 6px; vertical-align: 1px; }
+  .funnel { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #EEF1F5; color: var(--muted); }
+  .funnel.BOFU { background: #FFF6CC; color: #6B5600; }
+  .approx { font-size: 11px; color: var(--muted); }
+  .planf { display: block; margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+  .planf span { display: block; margin-bottom: 4px; }
+  .planf input { font: inherit; color: var(--ink); width: 100%; max-width: 260px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  table.matrix.txt th, table.matrix.txt td { text-align: left; }
+  #ov-wr div, #ov-cycle div { overflow-wrap: anywhere; }
+  @media (max-width: 560px) { .toolbar select { min-width: 0; } .toolbar .controls label { width: calc(50% - 6px); } }
+</style>
+</head>
+<header class="top">
+  <div class="wrap">
+    <img class="logo" alt="Endsight" src="data:image/png;base64,/*__LOGO__*/">
+    <h1 class="title">Marketing performance</h1>
+    <div class="controls">
+      <div class="ctl" id="refresh-ctl" hidden><span aria-hidden="true">&nbsp;</span><button type="button" class="btn" id="refresh-btn">Refresh data</button></div>
+    </div>
+  </div>
+  <nav class="wrap tabs" role="tablist" aria-label="Dashboard views">
+    <button type="button" role="tab" id="tab-overview" aria-controls="p-overview" data-tab="overview">Overview</button>
+    <button type="button" role="tab" id="tab-roi" aria-controls="p-roi" data-tab="roi">Return on spend</button>
+    <button type="button" role="tab" id="tab-channels" aria-controls="p-channels" data-tab="channels">Channels</button>
+    <button type="button" role="tab" id="tab-attribution" aria-controls="p-attribution" data-tab="attribution">Pipeline &amp; attribution</button>
+    <button type="button" role="tab" id="tab-events" aria-controls="p-events" data-tab="events">Webinars &amp; events</button>
+    <button type="button" role="tab" id="tab-plan" aria-controls="p-plan" data-tab="plan">2027 plan</button>
+    <button type="button" role="tab" id="tab-checks" aria-controls="p-checks" data-tab="checks">Checks &amp; data quality</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="toolbar">
+    <div class="controls">
+      <label for="period" data-for="overview roi channels attribution events checks">Period<select id="period">
+        <option value="act" selected>Jan to Sep (spend actual)</option>
+        <option value="ytd">Year to date</option>
+      </select></label>
+      <label for="window" data-for="overview roi channels attribution events checks">Touches counted<select id="window">
+        <option value="create" selected>On or before deal created</option>
+        <option value="close">On or before deal closed</option>
+      </select></label>
+      <label for="model" data-for="channels attribution">Credit model<select id="model">
+        <option value="linear" selected>Linear</option>
+        <option value="ushaped">U-shaped (40/40/20)</option>
+        <option value="first">First touch</option>
+        <option value="last">Last touch</option>
+      </select></label>
+      <label for="groupby" data-for="channels attribution">Credit by<select id="groupby">
+        <option value="type" selected>Touchpoint type</option>
+        <option value="subtype">Touchpoint subtype</option>
+        <option value="tp">Touchpoint</option>
+        <option value="source">Engagement source</option>
+        <option value="hot">Hot vs warm</option>
+      </select></label>
+      <label for="months" data-for="overview roi attribution plan">MRR months counted<select id="months">
+        <option value="12">12 months</option>
+        <option value="24">24 months</option>
+        <option value="36" selected>36 months</option>
+      </select></label>
+      <label for="basis" data-for="roi">Cost basis<select id="basis">
+        <option value="program" selected>Program spend</option>
+        <option value="all">Program spend + team comp</option>
+      </select></label>
+    </div>
+  </div>
+  <div class="asof"><span id="asof"></span><span class="rs" id="refresh-status" role="status" aria-live="polite"></span></div>
+  <div class="warn" id="warn" hidden></div>
+
+  <section class="panel" id="p-overview" role="tabpanel" aria-labelledby="tab-overview" hidden>
+    <p class="takeaway" id="ov-takeaway"></p>
+    <p class="sub" id="ov-sub"></p>
+    <div class="grid">
+      <div class="card hero"><h3>Marketing program spend</h3><div class="big" id="ov-spend"></div><div class="note" id="ov-spend-note"></div></div>
+      <div class="card hero"><h3>Return vs 3&times; goal (rep label)</h3><div class="big" id="ov-goal"></div><div class="note" id="ov-goal-note"></div></div>
+      <div class="card hero"><h3>Return on touch data</h3><div class="big" id="ov-tgoal"></div><div class="note" id="ov-tgoal-note"></div></div>
+      <div class="card hero"><h3>Marketing-generated opportunities</h3><div class="big" id="ov-mgo"></div><div class="note" id="ov-mgo-note"></div></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div class="card"><h3>Won with a tracked touch</h3><div class="big" id="ov-touch"></div><div class="note" id="ov-touch-note"></div></div>
+      <div class="card"><h3>Cost per marketing-generated opportunity</h3><div class="big" id="ov-cpo"></div><div class="note" id="ov-cpo-note"></div></div>
+      <div class="card"><h3>Win rate, closed deals created this year</h3><div class="big small" id="ov-wr"></div></div>
+      <div class="card"><h3>Median sales cycle (won)</h3><div class="big small" id="ov-cycle"></div></div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card">
+        <h3><span>New opportunities by quarter and deal source category</span></h3>
+        <div class="legend" id="legend-ov-opps"></div>
+        <div class="chart vchart" id="w-ov-opps"><canvas id="c-ov-opps" role="img" aria-label="New opportunities by quarter and deal source category"></canvas></div>
+      </div>
+      <div class="card">
+        <h3><span>Program spend by quarter</span></h3>
+        <div class="legend" id="legend-ov-spend"></div>
+        <div class="chart vchart" id="w-ov-spend"><canvas id="c-ov-spend" role="img" aria-label="Marketing program spend by quarter"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-roi" role="tabpanel" aria-labelledby="tab-roi" hidden>
+    <div class="sec-head"><h2>The 3&times; return goal</h2></div>
+    <p class="sub" id="goal-sub"></p>
+    <div class="card">
+      <div class="tablewrap"><table class="matrix">
+        <thead><tr><th>Measure</th><th>Won deals</th><th>Recurring MRR</th><th>Project $</th><th>Value (MRR &times; 36 + project)</th><th>Program spend</th><th>Return</th><th>Gap to 3&times;</th></tr></thead>
+        <tbody id="goal-t"></tbody>
+      </table></div>
+      <p class="sub" id="goal-sens" style="margin:12px 0 0"></p>
+    </div>
+    <div class="sec-head"><h2>Return by source of credit</h2></div>
+    <p class="sub" id="roi-sub"></p>
+    <div class="card">
+      <div class="tablewrap"><table class="matrix">
+        <thead><tr><th>Row</th><th>Deals</th><th>Recurring MRR</th><th>Project $</th><th>First-year value</th><th>Cost</th><th>Return per $1</th></tr></thead>
+        <tbody id="roi-t"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-channels" role="tabpanel" aria-labelledby="tab-channels" hidden>
+    <div class="sec-head"><h2>Opportunities by original traffic source</h2></div>
+    <p class="sub">Sales Pipeline deals created this year, grouped by the deal's Original Traffic Source. Recurring is MRR; project is the one-time total. They are never added together.</p>
+    <div class="card"><div class="tablewrap"><table class="matrix">
+      <thead><tr><th>Original traffic source</th><th>Deals</th><th>Won</th><th>Lost</th><th>Open</th><th>Win rate</th><th>Recurring MRR created</th><th>Project $ created</th><th>Won MRR</th></tr></thead>
+      <tbody id="ch-src"></tbody>
+    </table></div></div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card">
+        <h3><span>New contacts this year by original traffic source</span></h3>
+        <p class="sub" id="ch-contacts-sub" style="margin:0 0 8px"></p>
+        <div class="chart" id="w-ch-contacts"><canvas id="c-ch-contacts" role="img" aria-label="New contacts by original traffic source"></canvas></div>
+      </div>
+      <div class="card">
+        <h3><span id="ch-credit-title">Won revenue credited by touchpoint type</span></h3>
+        <p class="sub" id="ch-credit-sub" style="margin:0 0 8px"></p>
+        <div class="tablewrap"><table class="matrix">
+          <thead><tr><th id="ch-credit-col">Touchpoint type</th><th>Deals</th><th>Recurring MRR</th><th>Project $</th></tr></thead>
+          <tbody id="ch-credit"></tbody>
+        </table></div>
+        <div class="empty" id="ch-credit-e" hidden>No won deal in this period has a tracked touch.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-attribution" role="tabpanel" aria-labelledby="tab-attribution" hidden>
+    <div class="sec-head"><h2>Revenue ladder</h2></div>
+    <p class="sub" id="lad-sub"></p>
+    <div class="card"><div class="tablewrap"><table class="matrix">
+      <thead><tr><th>Class</th><th>All closed won (A)</th><th>With a tracked touch (B)</th><th>B as % of A</th><th>No tracked touch</th><th>First-year value of B</th></tr></thead>
+      <tbody id="lad-t"></tbody>
+    </table></div></div>
+    <div class="sec-head"><h2>Credit model comparison</h2></div>
+    <p class="sub" id="cmp-sub"></p>
+    <div class="card"><div class="tablewrap"><table class="matrix">
+      <thead><tr><th id="cmp-col">Touchpoint type</th><th>Linear</th><th>U-shaped</th><th>First touch</th><th>Last touch</th></tr></thead>
+      <tbody id="cmp-t"></tbody>
+    </table></div><div class="empty" id="cmp-e" hidden>No won deal in this period has a tracked touch.</div></div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card">
+        <h3><span>Won with a tracked touch, by close quarter</span></h3>
+        <div class="tablewrap"><table class="matrix"><thead><tr><th>Quarter</th><th>Deals</th><th>Recurring MRR</th><th>Project $</th></tr></thead><tbody id="q-t"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3><span>Closed won by deal source category</span></h3>
+        <div class="tablewrap"><table class="matrix"><thead><tr><th>Category</th><th>Deals</th><th>Recurring MRR</th><th>Project $</th><th>Unclassified $</th></tr></thead><tbody id="cat-t"></tbody></table></div>
+      </div>
+    </div>
+    <div class="sec-head"><h2>Rep label vs touch data</h2></div>
+    <p class="sub" id="lab-sub"></p>
+    <div class="card"><div class="tablewrap"><table class="matrix">
+      <thead><tr><th>Bucket</th><th>Deals</th><th>Recurring MRR</th><th>Project $</th><th>First-year value</th></tr></thead>
+      <tbody id="lab-t"></tbody>
+    </table></div></div>
+  </section>
+
+  <section class="panel" id="p-events" role="tabpanel" aria-labelledby="tab-events" hidden>
+    <div class="sec-head"><h2>Webinars</h2></div>
+    <p class="sub" id="wb-sub"></p>
+    <div class="card"><div class="tablewrap"><table class="matrix">
+      <thead><tr><th>Webinar touchpoint</th><th>Registered</th><th>Attended</th><th>Contacts</th><th>New contacts</th><th>Won deals touched</th><th>Won MRR touched</th><th>Won project $ touched</th></tr></thead>
+      <tbody id="wb-t"></tbody>
+    </table></div><div class="empty" id="wb-e" hidden>No webinar touchpoints yet.</div></div>
+    <div class="sec-head"><h2>Event campaigns</h2></div>
+    <p class="sub">HubSpot campaigns with an event date. Full event detail, with influence windows and meetings, stays on the campaign ROI page.</p>
+    <div class="card"><div class="tablewrap"><table class="matrix">
+      <thead><tr><th>Event</th><th>Date</th><th>Registrations</th><th>Attendees</th><th>Influenced contacts</th></tr></thead>
+      <tbody id="ev-t"></tbody>
+    </table></div><div class="empty" id="ev-e" hidden>No event campaigns in this period.</div></div>
+  </section>
+
+  <section class="panel" id="p-plan" role="tabpanel" aria-labelledby="tab-plan" hidden>
+    <div class="sec-head"><h2>What 2027 has to produce</h2></div>
+    <p class="sub">Inputs start from this year's actuals and the FY2027 plan. Change any of them; your changes are kept in this browser only.</p>
+    <div class="grid2">
+      <div class="card" id="plan-inputs"></div>
+      <div class="card"><div class="tablewrap"><table class="matrix"><thead><tr><th>Result</th><th>Value</th></tr></thead><tbody id="plan-t"></tbody></table></div>
+        <p class="sub" id="plan-note" style="margin:12px 0 0"></p></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-checks" role="tabpanel" aria-labelledby="tab-checks" hidden>
+    <div class="sec-head"><h2>Reconciliation checks</h2></div>
+    <p class="sub">Each check recomputes a total two ways from the same data. Any failure means a number on this page should not be presented until it is explained.</p>
+    <div class="card"><div class="tablewrap"><table class="matrix txt">
+      <thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
+      <tbody id="chk-t"></tbody>
+    </table></div></div>
+    <div class="sec-head"><h2>Data quality</h2></div>
+    <p class="sub">Gaps that limit how much revenue the touch data can explain. Click a count for the records.</p>
+    <div class="card"><div class="tablewrap"><table class="matrix txt">
+      <thead><tr><th>Gap</th><th>Count</th><th>Why it matters</th></tr></thead>
+      <tbody id="dq-t"></tbody>
+    </table></div></div>
+  </section>
+
+  <details class="defs">
+    <summary>How the numbers are worked out</summary>
+    <dl>
+      <dt>Scope</dt><dd>HubSpot Sales Pipeline only. The Attachment / AI opportunities pipeline is excluded everywhere. Dates are Pacific time.</dd>
+      <dt>Recurring and project</dt><dd>Recurring (MSP, MSSP) amounts are monthly recurring revenue (MRR). Scoped Project amounts are one-time totals. They are never added together; the only combined figure is first-year value: recurring MRR &times; the months selected + project dollars.</dd>
+      <dt>Deal class</dt><dd>From Deal Record Type: MSP or MSSP = Recurring, Scoped Project = Project, both = Multi-type. If Record Type is blank, a name containing MSP/MSSP = Recurring and a name containing "Project" = Project. Anything else is Unclassified and is left out of value figures.</dd>
+      <dt>Deal source category</dt><dd>The rep's label on the deal: Marketing Generated (M), Sales Generated/Marketing Influenced (I), Sales Generated (S), or blank.</dd>
+      <dt>Status</dt><dd>Won = closed won. Lost = closed lost or the No Show stage. Open = everything else. Won revenue counts by close date, pipeline by create date.</dd>
+      <dt>Periods</dt><dd>Jan to Sep is the headline because spend is actual there. Year to date adds Q4 so far, with Q4 spend prorated by days elapsed from the Q4 estimate. When team comp is included, Q4 comp so far is estimated at the Jan to Sep quarterly average.</dd>
+      <dt>Spend</dt><dd>Read from the HubDB table "endsight_marketing_spend" (from the Marketing &amp; Sales income statements). Program spend excludes team comp and Sales-department tools.</dd>
+      <dt>3&times; goal</dt><dd>Won deals labeled Marketing Generated or Marketing Influenced, by close date. Value = recurring MRR &times; 36 + project dollars; Unclassified and Multi-type are left out. Divided by program spend. Goal 3.0&times;. The touch-data row uses the same formula on won deals with a tracked touch instead of the label.</dd>
+      <dt>Tracked touch</dt><dd>A Touchpoint Member record (form fill, page visit, webinar registration) for any contact associated with the deal, dated on or before the deal's create date (or close date, with the other setting). Email opens and clicks, sales meetings and calls are not touches in this model.</dd>
+      <dt>Credit models</dt><dd>Linear splits a deal's value evenly across its touches. U-shaped gives 40% to the first touch, 40% to the lead-creation touch (the touch dated closest to that contact's create date) and 20% across the rest; one touch gets 100%, two get 50/50. First and last touch give everything to one touch. Every model hands out exactly the value of the touched deals, so the models only change how it splits across touchpoints and channels.</dd>
+      <dt>Approximate dates</dt><dd>Backfilled page visits before Nov 24, 2026 are dated to the 1st of the month.</dd>
+    </dl>
+  </details>
+  <footer>Data refreshed daily from HubSpot.</footer>
+</main>
+
+<div class="backdrop" id="drill-backdrop" hidden></div>
+<aside class="drawer" id="drill" role="dialog" aria-modal="true" aria-labelledby="drill-title" hidden>
+  <div class="drawer-head">
+    <div><h2 id="drill-title"></h2><p id="drill-sub"></p></div>
+    <button type="button" class="drawer-close" id="drill-close" aria-label="Close">&times;</button>
+  </div>
+  <div class="drawer-bar"><span id="drill-count"></span><a class="hs-btn" id="drill-hs" target="_blank" rel="noopener" hidden>View in HubSpot</a></div>
+  <div class="drawer-body">
+    <div class="tablewrap"><table class="wide"><thead id="drill-thead"></thead><tbody id="drill-tbody"></tbody></table></div>
+    <div class="empty" id="drill-empty" hidden>No records behind this number yet.</div>
+  </div>
+</aside>
+
+<script id="es-meta" type="application/json">/*__META__*/</script>
+<!--__DATA__-->
+<script id="es-refresh" type="application/json">/*__REFRESH__*/</script>
+<script>
+// The data is gzipped and base64-encoded across one or more <script class="es-chunk"> blocks,
+// so the page stays inside HubSpot's file size limit. Decode it, then build the page.
+(function () {
+  'use strict';
+  function loadData() {
+    var b64 = Array.prototype.map.call(document.querySelectorAll('script.es-chunk'), function (s) { return s.textContent.trim(); }).join('');
+    if (!b64) return Promise.resolve({});
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text().then(JSON.parse);
+  }
+  loadData().then(start, function (e) {
+    var t = document.getElementById('ov-takeaway');
+    if (t) t.textContent = 'The data could not be loaded in this browser. Try reloading, or open the page in a current version of Chrome, Edge, Safari or Firefox.';
+    if (window.console) console.error(e);
+  });
+
+function start(DATA) {
+  var contacts = DATA.contacts || {};
+  var money = new Intl.NumberFormat('en-US', {style: 'currency', currency: DATA.currency || 'USD', maximumFractionDigits: 0});
+  var int = new Intl.NumberFormat('en-US', {maximumFractionDigits: 0});
+  var dec = new Intl.NumberFormat('en-US', {maximumFractionDigits: 1});
+  var pctFmt = new Intl.NumberFormat('en-US', {style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1});
+  var dateFmt = new Intl.DateTimeFormat('en-US', {month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'});
+  var shortFmt = new Intl.DateTimeFormat('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'});
+  function pct(n, d) { return d ? pctFmt.format(n / d) : '—'; }
+  function fmtDate(d) { return d ? dateFmt.format(new Date(d + 'T00:00:00Z')) : '—'; }
+  function fmtShort(d) { return d ? shortFmt.format(new Date(d + 'T00:00:00Z')) : 'undated'; }
+  function plusDays(d, n) { var t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+  function plural(n, one, many) { return int.format(n) + ' ' + (n === 1 ? one : many); }
+  function $(id) { return document.getElementById(id); }
+  var TODAY = DATA.today || (DATA.generatedAt ? new Intl.DateTimeFormat('en-CA', {timeZone: DATA.timeZone || 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(DATA.generatedAt)) : new Date().toISOString().slice(0, 10));
+
+  // ---------- HubSpot links ----------
+  var HS = 'https://app.hubspot.com';
+  var PID = /^\d+$/.test(String(DATA.portalId || '')) ? String(DATA.portalId) : null;
+  function safe(id) { return /^[A-Za-z0-9-]+$/.test(String(id)); }
+  var link = {
+    contact: function (id) { return PID && safe(id) ? HS + '/contacts/' + PID + '/record/0-1/' + id : null; },
+    company: function (id) { return PID && safe(id) ? HS + '/contacts/' + PID + '/record/0-2/' + id : null; },
+    deal: function (id) { return PID && safe(id) ? HS + '/contacts/' + PID + '/record/0-3/' + id : null; },
+    email: function (id) { return PID && safe(id) ? HS + '/email/' + PID + '/details/' + id + '/performance' : null; },
+    campaign: function (id) { return PID && safe(id) ? HS + '/marketing/' + PID + '/campaigns/' + id : null; },
+    list: function (id) { return PID && safe(id) ? HS + '/contacts/' + PID + '/objectLists/' + id : null; },
+    report: function (id) { return PID && id && safe(id) ? HS + '/reports-list/' + PID + '/' + id : null; },
+    record: function (type, id) { return PID && safe(id) ? HS + '/contacts/' + PID + '/record/' + type + '/' + id : null; },
+    page: function (url) { return /^https?:\/\//.test(String(url || '')) ? url : null; }
+  };
+
+  // ---------- DOM helpers (all text goes in through textContent) ----------
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function a(text, href, cls) {
+    if (!href) return el('span', null, text);
+    var x = el('a', cls, text); x.href = href; x.target = '_blank'; x.rel = 'noopener'; return x;
+  }
+  var DRILLS = {};
+  function drill(text, key) { var b = el('button', 'nl', text); b.type = 'button'; b.setAttribute('data-drill', key); return b; }
+  function put(id) { var t = $(id); if (!t) return; t.replaceChildren.apply(t, Array.prototype.slice.call(arguments, 1)); }
+  function pill(text, cls) { return el('span', cls, text); }
+  var lastFocus = null;
+  function openDrill(spec) {
+    if (!spec) return;
+    lastFocus = document.activeElement;
+    $('drill-title').textContent = spec.title;
+    $('drill-sub').textContent = spec.sub || '';
+    $('drill-count').textContent = spec.count;
+    var hs = $('drill-hs');
+    if (spec.hs && spec.hs.url) { hs.href = spec.hs.url; hs.textContent = spec.hs.label || 'View in HubSpot'; hs.hidden = false; } else hs.hidden = true;
+    var tr = el('tr');
+    spec.columns.forEach(function (c) { tr.appendChild(el('th', c.num ? 'num' : null, c.label)); });
+    put('drill-thead', tr);
+    var tb = $('drill-tbody');
+    tb.replaceChildren();
+    spec.rows.forEach(function (r) {
+      var row = el('tr');
+      r.forEach(function (cell, i) {
+        var td = el('td', spec.columns[i].num ? 'num' : null);
+        if (cell && cell.nodeType) td.appendChild(cell); else td.textContent = cell == null || cell === '' ? '—' : cell;
+        row.appendChild(td);
+      });
+      tb.appendChild(row);
+    });
+    $('drill-empty').hidden = spec.rows.length > 0;
+    $('drill-backdrop').hidden = false;
+    $('drill').hidden = false;
+    document.body.classList.add('drawer-open');
+    $('drill-close').focus();
+  }
+  function closeDrill() {
+    $('drill').hidden = true;
+    $('drill-backdrop').hidden = true;
+    document.body.classList.remove('drawer-open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-drill]');
+    if (t) { e.preventDefault(); openDrill(DRILLS[t.getAttribute('data-drill')]); }
+  });
+  $('drill-close').addEventListener('click', closeDrill);
+  $('drill-backdrop').addEventListener('click', closeDrill);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('drill').hidden) closeDrill();
+    if (e.key === 'Tab' && !$('drill').hidden) {
+      var f = $('drill').querySelectorAll('a[href]:not([hidden]), button');
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  // ---------- Row builders ----------
+  function contactLink(id) { var c = contacts[id] || {}; return a(c.name || ('Contact ' + id), link.contact(id)); }
+  var charts = {};
+  var valueLabels = {
+    id: 'valueLabels',
+    afterDatasetsDraw: function (chart) {
+      var ctx = chart.ctx, stacked = chart.options.scales.x.stacked;
+      ctx.save();
+      ctx.font = '400 12px "Lexend Deca", system-ui, sans-serif';
+      ctx.fillStyle = '#1B2430';
+      ctx.textBaseline = 'middle';
+      if (stacked) {
+        var last = chart.data.datasets.length - 1;
+        chart.getDatasetMeta(last).data.forEach(function (bar, j) {
+          var total = chart.data.datasets.reduce(function (s, d) { return s + (d.data[j] || 0); }, 0);
+          ctx.fillText(int.format(total), bar.x + 6, bar.y);
+        });
+      } else {
+        chart.data.datasets.forEach(function (ds, i) { chart.getDatasetMeta(i).data.forEach(function (bar, j) { ctx.fillText(int.format(ds.data[j] || 0), bar.x + 6, bar.y); }); });
+      }
+      ctx.restore();
+    }
+  };
+  function barChart(key, labels, datasets, opts) {
+    var wrap = $('w-' + key);
+    wrap.style.height = Math.max(120, labels.length * (opts.stacked ? 30 : 22 * datasets.length + 14) + 40) + 'px';
+    if (!window.Chart) return;
+    var max = 0;
+    labels.forEach(function (_, j) {
+      var v = opts.stacked ? datasets.reduce(function (s, d) { return s + (d.data[j] || 0); }, 0) : Math.max.apply(null, datasets.map(function (d) { return d.data[j] || 0; }));
+      if (v > max) max = v;
+    });
+    var suggested = Math.max(4, Math.ceil(max * 1.2));
+    if (charts[key]) {
+      var ch = charts[key];
+      ch.data.labels = labels;
+      ch.data.datasets.forEach(function (d, i) { d.data = datasets[i].data; });
+      ch.options.scales.x.suggestedMax = suggested;
+      ch.$onPick = opts.onPick;
+      ch.update();
+      return;
+    }
+    Chart.defaults.font.family = '"Lexend Deca", system-ui, sans-serif';
+    Chart.defaults.color = '#5B6676';
+    var chart = new Chart($('c-' + key), {
+      type: 'bar',
+      data: {labels: labels, datasets: datasets.map(function (d) { return {label: d.label, data: d.data, backgroundColor: d.color, borderRadius: 3, maxBarThickness: 18, categoryPercentage: 0.72, barPercentage: 0.92}; })},
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: {duration: 250},
+        layout: {padding: {right: 30}},
+        plugins: {legend: {display: false}, tooltip: {callbacks: {label: function (c) { return c.dataset.label + ': ' + int.format(c.parsed.x) + ' (click for records)'; }}}},
+        scales: {
+          x: {stacked: !!opts.stacked, beginAtZero: true, suggestedMax: suggested, ticks: {precision: 0}, grid: {color: '#EEF1F5'}, border: {display: false}},
+          y: {stacked: !!opts.stacked, grid: {display: false}, border: {display: false}}
+        },
+        onHover: function (e, els) { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+        onClick: function (e, els) { if (els.length && chart.$onPick) chart.$onPick(els[0].datasetIndex, els[0].index); }
+      },
+      plugins: [valueLabels]
+    });
+    chart.$onPick = opts.onPick;
+    charts[key] = chart;
+  }
+
+  // ---------- Table helpers ----------
+  function fillTable(id, rows) {
+    var tb = $(id);
+    tb.replaceChildren();
+    rows.forEach(function (cells) {
+      var tr = el('tr', cells.cls || null);
+      (cells.cells || cells).forEach(function (c) {
+        var td = el('td', c.num ? 'num' : null);
+        if (c.node) td.appendChild(c.node); else td.textContent = c.text == null ? '—' : c.text;
+        if (c.sub) td.appendChild(el('span', 'subl', c.sub));
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+  }
+  function showTable(tbodyId, emptyId, n) {
+    $(emptyId).hidden = n > 0;
+    var wrap = $(tbodyId).closest('.tablewrap');
+    if (wrap) wrap.hidden = n === 0;
+  }
+  // ================= Touchpoints and Touchpoint Members =================
+  var TP_LIST = (DATA.touchpoints || []).slice();
+  var TPS = {};
+  TP_LIST.forEach(function (t) { TPS[t.id] = t; });
+  function isHard(t) { return !!(t && (t.handraiser || t.funnel === 'BOFU')); }
+  var MEMBERS = (DATA.members || []).filter(function (m) { return m.d && m.c && m.tp; });
+  MEMBERS.forEach(function (m) {
+    if (!TPS[m.tp]) { TPS[m.tp] = {id: m.tp, name: 'Touchpoint ' + m.tp, type: 'No type', funnel: null, handraiser: false}; TP_LIST.push(TPS[m.tp]); }
+    m.hard = isHard(TPS[m.tp]);
+  });
+  function byMember(x, y) { return String(x.d).localeCompare(String(y.d)) || String(x.id).localeCompare(String(y.id)); }
+  MEMBERS.sort(byMember);
+  var memByContact = {};
+  MEMBERS.forEach(function (m) { (memByContact[m.c] = memByContact[m.c] || []).push(m); });
+  var typeCount = {};
+  TP_LIST.forEach(function (t) { t.type = t.type || 'No type'; typeCount[t.type] = typeCount[t.type] || 0; });
+  MEMBERS.forEach(function (m) { typeCount[TPS[m.tp].type]++; });
+  var TP_TYPES = Object.keys(typeCount).sort(function (x, y) { return typeCount[y] - typeCount[x] || x.localeCompare(y); });
+  var TYPE_PAL = ['#0055A5', '#FFD204', '#8FB3DB', '#003F7D', '#B8C2CF', '#C99A00', '#5B6676'];
+  function typeColor(t) { return TYPE_PAL[Math.max(0, TP_TYPES.indexOf(t)) % TYPE_PAL.length]; }
+  var HARD_COLOR = '#E8590C', SOFT_COLOR = '#FFC94D', LINE_COLOR = '#003F7D';
+  var CAT_PAL = ['#0055A5', '#E8590C', '#FFC94D', '#8FB3DB', '#2F9E77', '#7A5195', '#003F7D', '#C99A00', '#D6336C', '#5B6676'], OTHER_COLOR = '#C5CCD6';
+  var SRC = {ORGANIC_SEARCH: 'Organic search', PAID_SEARCH: 'Paid search', EMAIL_MARKETING: 'Email marketing', SOCIAL_MEDIA: 'Organic social', PAID_SOCIAL: 'Paid social',
+    REFERRALS: 'Referrals', DIRECT_TRAFFIC: 'Direct traffic', OTHER_CAMPAIGNS: 'Other campaigns', OFFLINE: 'Offline sources', AI_REFERRALS: 'AI referrals'};
+  function srcLabel(s) { return s ? SRC[s] || String(s).toLowerCase().replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }) : 'No source'; }
+  function tpKind(t) { return t.type + (t.subtype && t.subtype !== t.type ? ', ' + t.subtype : ''); }
+  function shortName(t) { var n = String(t.name || ''); var i = n.indexOf(' | '); return (i > 0 ? n.slice(i + 3) : n).trim(); }
+  var monthFmt = new Intl.DateTimeFormat('en-US', {month: 'short', year: 'numeric', timeZone: 'UTC'});
+  function fmtMonth(m) { return monthFmt.format(new Date(m + '-01T00:00:00Z')); }
+  function months(from, to) { var out = [], y = +from.slice(0, 4), mo = +from.slice(5, 7); while (true) { var k = y + '-' + String(mo).padStart(2, '0'); if (k > to.slice(0, 7)) break; out.push(k); mo++; if (mo > 12) { mo = 1; y++; } } return out; }
+  function sumBy(list, f) { return list.reduce(function (s, x) { return s + f(x); }, 0); }
+  function uniq(list, f) { var s = {}; list.forEach(function (x) { s[f(x)] = 1; }); return Object.keys(s); }
+  function tpLink(t) { return a(t.name, link.record('0-410', t.id)); }
+  function memberSpec(title, sub, list, hs) {
+    list = list.slice().sort(function (x, y) { return byMember(y, x); });
+    return {title: title, sub: sub, hs: hs, count: plural(list.length, 'engagement', 'engagements') + ' from ' + plural(uniq(list, function (m) { return m.c; }).length, 'contact', 'contacts'),
+      columns: [{label: 'Contact'}, {label: 'Company'}, {label: 'Touchpoint'}, {label: 'Status'}, {label: 'Engaged'}, {label: 'Source'}, {label: 'Stage then'}],
+      rows: list.map(function (m) {
+        var c = contacts[m.c] || {}, t = TPS[m.tp];
+        var when = el('span', null, fmtDate(m.d));
+        if (m.a) when.appendChild(el('span', 'subl approx', 'month of ' + fmtMonth(m.d.slice(0, 7))));
+        return [contactLink(m.c), c.company ? a(c.company, c.companyId ? link.company(c.companyId) : null) : '—', tpLink(t),
+          a(m.s || 'Member', link.record('0-162', m.id)), when, srcLabel(m.src), m.lc || '—'];
+      })};
+  }
+  function contactsSpec(title, sub, list, hs) {
+    var by = {};
+    list.forEach(function (m) { (by[m.c] = by[m.c] || []).push(m); });
+    var ids = Object.keys(by).sort(function (x, y) { return by[y].length - by[x].length || String((contacts[x] || {}).name || '').localeCompare(String((contacts[y] || {}).name || '')); });
+    return {title: title, sub: sub, hs: hs, count: plural(ids.length, 'contact', 'contacts'),
+      columns: [{label: 'Contact'}, {label: 'Company'}, {label: 'Engagements', num: true}, {label: 'First'}, {label: 'Latest'}, {label: 'Touchpoints'}, {label: 'Lifecycle stage'}],
+      rows: ids.map(function (id) {
+        var ms = by[id], c = contacts[id] || {};
+        return [contactLink(id), c.company ? a(c.company, c.companyId ? link.company(c.companyId) : null) : '—', int.format(ms.length),
+          fmtDate(ms[0].d), fmtDate(ms[ms.length - 1].d), el('span', 'touches', uniq(ms, function (m) { return shortName(TPS[m.tp]); }).join(' · ')), c.stage];
+      })};
+  }
+  // ---------- Vertical bar chart (stacked), optional line ----------
+  function colChart(key, labels, datasets, onPick, isMoney) {
+    if (!window.Chart) return;
+    if (charts[key]) charts[key].destroy();
+    Chart.defaults.font.family = '"Lexend Deca", system-ui, sans-serif';
+    Chart.defaults.color = '#5B6676';
+    charts[key] = new Chart($('c-' + key), {
+      type: 'bar',
+      data: {labels: labels, datasets: datasets.map(function (d) {
+        return d.line
+          ? {type: 'line', label: d.label, data: d.data, borderColor: d.color, backgroundColor: d.color, borderWidth: 2, pointRadius: 3, pointHoverRadius: 6, tension: 0, stack: 'line', order: 0}
+          : {type: 'bar', label: d.label, data: d.data, backgroundColor: d.color, borderRadius: 3, maxBarThickness: 40, stack: 'bars', order: 1};
+      })},
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: {duration: 250},
+        scales: {x: {stacked: true, grid: {display: false}}, y: {stacked: true, beginAtZero: true, ticks: {precision: 0, callback: function (v) { return isMoney ? money.format(v) : int.format(v); }}, grid: {color: '#EEF1F5'}}},
+        plugins: {legend: {display: false}, tooltip: {callbacks: {label: function (c) { return c.dataset.label + ': ' + (isMoney ? money.format(c.parsed.y) : int.format(c.parsed.y) + ' (click for records)'); }}}},
+        onHover: function (e, els) { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+        onClick: function (e, els) { if (els.length && onPick) onPick(els[0].datasetIndex, els[0].index); }
+      }
+    });
+  }
+  function legend(id, items) {
+    put.apply(null, [id].concat(items.map(function (x) { var s = el('span'); var i = el('i'); i.style.background = x[1]; s.appendChild(i); s.append(x[0]); return s; })));
+  }
+
+  // ================= Marketing cockpit =================
+  var C = DATA.cockpit || {deals: [], owners: {}, newContacts: {}, contactCreated: {}, contactNames: {}};
+  var YEAR = C.year || +TODAY.slice(0, 4);
+  var Y0 = YEAR + '-01-01', ACT_END = YEAR + '-09-30', Q4_START = YEAR + '-10-01';
+  var DEALS = C.deals || [];
+  var OWNERS = C.owners || {};
+  var CREATED = C.contactCreated || {};
+  var NAMES = C.contactNames || {};
+  var CAT_SHORT = {M: 'Marketing generated', I: 'Marketing influenced', S: 'Sales generated'};
+  var CAT_LABEL = {M: 'Marketing Generated', I: 'Sales Generated/Marketing Influenced', S: 'Sales Generated', U: 'Category blank', O: 'Other category'};
+  var CAT_COLOR = {M: '#0055A5', I: '#8FB3DB', S: '#FFC94D', U: '#C5CCD6', O: '#9AA6B6'};
+  var CLASSES = ['Recurring', 'Project', 'Multi-type', 'Unclassified'];
+  var periodSel = $('period'), winSel = $('window'), modelSel = $('model'), groupSel = $('groupby'), monthsSel = $('months'), basisSel = $('basis');
+  var MODEL_LABEL = {linear: 'linear', ushaped: 'U-shaped', first: 'first-touch', last: 'last-touch'};
+  var usd2 = new Intl.NumberFormat('en-US', {style: 'currency', currency: DATA.currency || 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2});
+  var mult = function (x) { return x == null || !isFinite(x) ? '—' : dec.format(x) + '×'; };
+
+  // ---------- Spend (rows of the HubDB table endsight_marketing_spend, pulled nightly) ----------
+  var SPEND = (C.spend || []).filter(function (r) { return r && r.start && r.amount != null; }).map(function (r) { return {line: r.line, type: String(r.type || '').toLowerCase(), basis: String(r.basis || '').toLowerCase(), start: String(r.start).slice(0, 10), end: String(r.end || r.start).slice(0, 10), amount: +r.amount || 0}; });
+  function qOf(day) { return Math.floor((+day.slice(5, 7) - 1) / 3) + 1; }
+  function spendQ(type, year, q, basis) { return sumBy(SPEND.filter(function (r) { return r.type === type && +r.start.slice(0, 4) === year && qOf(r.start) === q && qOf(r.end) === q && (!basis || r.basis === basis); }), function (r) { return r.amount; }); }
+  function spendRange(type, from, to, basis) { return sumBy(SPEND.filter(function (r) { return r.type === type && r.start >= from && r.end <= to && (!basis || r.basis === basis); }), function (r) { return r.amount; }); }
+  var DAY = 86400000;
+  var Q4FRAC = TODAY < Q4_START ? 0 : Math.min(1, ((Date.parse(TODAY) - Date.parse(Q4_START)) / DAY + 1) / 92);
+  function spendFor(period, basis) {
+    var prog = spendRange('program', Y0, ACT_END, 'actual');
+    var comp = spendRange('comp', Y0, ACT_END, 'actual');
+    if (period === 'ytd') { prog += Q4FRAC * spendQ('program', YEAR, 4); comp += Q4FRAC * (comp / 3); }
+    return basis === 'all' ? prog + comp : prog;
+  }
+  var HAS_SPEND = spendRange('program', Y0, ACT_END) > 0;
+  var FY_NEXT_PROG = spendRange('program', (YEAR + 1) + '-01-01', (YEAR + 1) + '-12-31');
+
+  // ---------- Period and touches ----------
+  function periodEnd() { return periodSel.value === 'ytd' ? TODAY : (ACT_END < TODAY ? ACT_END : TODAY); }
+  function periodLabel() { return fmtDate(Y0) + ' to ' + fmtDate(periodEnd()); }
+  function wonIn(d) { return d.st === 'won' && d.cl && d.cl >= Y0 && d.cl <= periodEnd(); }
+  function createdIn(d) { return d.cd >= Y0 && d.cd <= periodEnd(); }
+  function d26(d) { return d.cd >= Y0; }
+  function cutoff(d) { return winSel.value === 'close' ? (d.cl || TODAY) : d.cd; }
+  function touchesOf(d) {
+    var cut = cutoff(d), ts = [], seen = {};
+    (d.c || []).forEach(function (cid) { if (seen[cid]) return; seen[cid] = 1; (memByContact[cid] || []).forEach(function (m) { if (m.d <= cut) ts.push(m); }); });
+    return ts.sort(byMember);
+  }
+  // Weights per touch for a model; they always sum to 1.
+  function weights(ts, model) {
+    var n = ts.length, w = ts.map(function () { return 0; });
+    if (!n) return w;
+    if (model === 'first') { w[0] = 1; return w; }
+    if (model === 'last') { w[n - 1] = 1; return w; }
+    if (model === 'linear' || n === 1) return ts.map(function () { return 1 / n; });
+    if (n === 2) return [0.5, 0.5];
+    var lc = 0, best = Infinity;
+    ts.forEach(function (m, i) { var cd = CREATED[m.c]; if (!cd) return; var gap = Math.abs(Date.parse(m.d) - Date.parse(cd)); if (gap < best) { best = gap; lc = i; } });
+    if (lc === 0) lc = 1;
+    w[0] = 0.4; w[lc] = 0.4;
+    var rest = n - 2;
+    ts.forEach(function (m, i) { if (i !== 0 && i !== lc) w[i] = 0.2 / rest; });
+    return w;
+  }
+  function amt(d, cls) { return d.cls === cls ? (d.amt || 0) : 0; }
+  function fyv(rec, proj) { return rec * (+monthsSel.value) + proj; }
+  function fyvDeals(list) { return fyv(sumBy(list, function (d) { return amt(d, 'Recurring'); }), sumBy(list, function (d) { return amt(d, 'Project'); })); }
+  function goalValue(list) { return sumBy(list, function (d) { return amt(d, 'Recurring'); }) * 36 + sumBy(list, function (d) { return amt(d, 'Project'); }); }
+  function dealName(d) { return a(d.name, link.deal(d.id)); }
+  function contactName(cid) { var c = contacts[cid]; return (c && c.name) || NAMES[cid] || ('Contact ' + cid); }
+  function ownerName(id) { return id ? (OWNERS[id] || 'Owner ' + id) : '—'; }
+
+  // ---------- Drill specs ----------
+  function dealsSpec(title, sub, list, extra) {
+    list = list.slice().sort(function (x, y) { return String(y.cl || y.cd).localeCompare(String(x.cl || x.cd)); });
+    var cols = [{label: 'Deal'}, {label: 'Class'}, {label: 'Category'}, {label: 'Status'}, {label: 'Created'}, {label: 'Closed'}, {label: 'Amount', num: true}, {label: 'Owner'}, {label: 'Original source'}];
+    if (extra) cols.push({label: extra.label});
+    return {title: title, sub: sub, count: plural(list.length, 'deal', 'deals'), columns: cols,
+      rows: list.map(function (d) {
+        var r = [dealName(d), d.cls, d.catLabel || 'blank', d.st, fmtDate(d.cd), d.cl ? fmtDate(d.cl) : '—',
+          d.amt == null ? 'no amount' : usd2.format(d.amt) + (d.cls === 'Recurring' ? ' MRR' : ''), ownerName(d.owner), d.src && d.src.charAt(0) === '(' ? d.src : srcLabel(d.src)];
+        if (extra) r.push(extra.cell(d));
+        return r;
+      })};
+  }
+  function pathOf(d, hit) {
+    var ts = touchesOf(d), span = el('span', 'touches');
+    if (!ts.length) { span.textContent = 'No tracked touch before the cutoff'; return span; }
+    ts.forEach(function (m, i) {
+      if (i) span.append(' · ');
+      var t = TPS[m.tp], txt = shortName(t) + ' ' + fmtShort(m.d) + (m.a ? ' (month)' : '') + ', ' + contactName(m.c).split(' ')[0];
+      var b = hit && hit(m) ? el('b', null, txt) : el('span', null, txt);
+      if (hit && hit(m)) b.style.color = 'var(--ink)';
+      span.appendChild(b);
+    });
+    return span;
+  }
+  function creditSpec(title, sub, items) {
+    items = items.slice().sort(function (x, y) { return y.share * (y.d.amt || 0) - x.share * (x.d.amt || 0); });
+    return {title: title, sub: sub, count: plural(items.length, 'deal', 'deals'),
+      columns: [{label: 'Deal'}, {label: 'Class'}, {label: 'Closed'}, {label: 'Amount', num: true}, {label: 'Credit', num: true}, {label: 'Credited', num: true}, {label: 'Touches counted (credited in bold)'}],
+      rows: items.map(function (x) {
+        var d = x.d;
+        return [dealName(d), d.cls, d.cl ? fmtDate(d.cl) : '—', d.amt == null ? '—' : usd2.format(d.amt), pctFmt.format(x.share), usd2.format(x.share * (d.amt || 0)), pathOf(d, x.hit)];
+      })};
+  }
+  function moneyRec(v) { return money.format(v) + ' MRR'; }
+
+  // ---------- Credit aggregation ----------
+  function creditKey(m, by) {
+    var t = TPS[m.tp] || {};
+    return by === 'tp' ? t.name : by === 'subtype' ? (t.subtype || 'No subtype') : by === 'source' ? srcLabel(m.src) : by === 'hot' ? (isHard(t) ? 'Hot' : 'Warm') : (t.type || 'No type');
+  }
+  function credit(list, model, by) {
+    var g = {};
+    list.forEach(function (d) {
+      var ts = touchesOf(d), w = weights(ts, model);
+      ts.forEach(function (m, i) {
+        if (!w[i]) return;
+        var k = creditKey(m, by);
+        var x = g[k] = g[k] || {key: k, rec: 0, proj: 0, other: 0, deals: {}};
+        if (d.cls === 'Recurring') x.rec += w[i] * (d.amt || 0); else if (d.cls === 'Project') x.proj += w[i] * (d.amt || 0); else x.other += w[i] * (d.amt || 0);
+        var it = x.deals[d.id] = x.deals[d.id] || {d: d, share: 0, hit: function (mm) { return creditKey(mm, by) === k; }};
+        it.share += w[i];
+      });
+    });
+    return g;
+  }
+  function groupLabel() { return {type: 'Touchpoint type', subtype: 'Touchpoint subtype', tp: 'Touchpoint', source: 'Engagement source', hot: 'Hot vs warm'}[groupSel.value]; }
+
+  // ---------- Overview ----------
+  function renderOverview() {
+    var end = periodEnd(), p = periodSel.value, pl = periodLabel();
+    var spend = spendFor(p, 'program');
+    var won = DEALS.filter(wonIn);
+    var labeled = won.filter(function (d) { return d.cat === 'M' || d.cat === 'I'; });
+    var touched = won.filter(function (d) { return touchesOf(d).length > 0; });
+    var mgo = DEALS.filter(function (d) { return createdIn(d) && d.cat === 'M'; });
+    DRILLS['ov-goal'] = dealsSpec('Won deals labeled Marketing Generated or Influenced', pl + '. Value = recurring MRR × 36 + project $.', labeled);
+    DRILLS['ov-touch'] = dealsSpec('Won deals with a tracked touch', pl + '. Touches ' + (winSel.value === 'close' ? 'on or before close.' : 'on or before the deal was created.'), touched, {label: 'Touches', cell: function (d) { return pathOf(d); }});
+    DRILLS['ov-mgo'] = dealsSpec('Marketing-generated opportunities', 'Sales Pipeline deals created ' + pl + ' with Deal Source Category = Marketing Generated.', mgo);
+    put('ov-spend', el('span', null, HAS_SPEND ? money.format(spend) : '—'));
+    $('ov-spend-note').textContent = HAS_SPEND ? (p === 'ytd' ? 'Jan to Sep actual + ' + pctFmt.format(Q4FRAC) + ' of the Q4 estimate' : 'Jan to Sep actual, program only') : 'No spend rows found in HubDB';
+    var gv = goalValue(labeled), tv = goalValue(touched);
+    put('ov-goal', drill(HAS_SPEND ? mult(gv / spend) : '—', 'ov-goal'));
+    $('ov-goal-note').textContent = money.format(gv) + ' value from ' + plural(labeled.length, 'won deal', 'won deals') + ' labeled M or I';
+    put('ov-tgoal', drill(HAS_SPEND ? mult(tv / spend) : '—', 'ov-touch'));
+    $('ov-tgoal-note').textContent = money.format(tv) + ' value from ' + plural(touched.length, 'won deal', 'won deals') + ' with a tracked touch';
+    put('ov-mgo', drill(int.format(mgo.length), 'ov-mgo'));
+    $('ov-mgo-note').textContent = moneyRec(sumBy(mgo, function (d) { return amt(d, 'Recurring'); })) + ' · ' + money.format(sumBy(mgo, function (d) { return amt(d, 'Project'); })) + ' project · ' + mgo.filter(function (d) { return d.cls === 'Unclassified'; }).length + ' type not set';
+    put('ov-touch', drill(int.format(touched.length) + ' of ' + int.format(won.length), 'ov-touch'));
+    $('ov-touch-note').textContent = moneyRec(sumBy(touched, function (d) { return amt(d, 'Recurring'); })) + ' · ' + money.format(sumBy(touched, function (d) { return amt(d, 'Project'); })) + ' project';
+    var mgoAct = DEALS.filter(function (d) { return d.cd >= Y0 && d.cd <= (p === 'ytd' ? end : ACT_END) && d.cat === 'M'; });
+    put('ov-cpo', el('span', null, HAS_SPEND && mgoAct.length ? money.format(spend / mgoAct.length) : '—'));
+    $('ov-cpo-note').textContent = 'Program spend ÷ ' + plural(mgoAct.length, 'marketing-generated opportunity', 'marketing-generated opportunities');
+    // Win rates
+    var wr = el('div');
+    ['M', 'I', 'S'].forEach(function (c) {
+      var closed = DEALS.filter(function (d) { return d26(d) && d.cat === c && d.st !== 'open'; }), w = closed.filter(function (d) { return d.st === 'won'; });
+      DRILLS['ov-wr-' + c] = dealsSpec(CAT_LABEL[c] + ': closed deals created this year', 'Win rate = won ÷ (won + lost).', closed);
+      var row = el('div'); row.append(CAT_SHORT[c] + ': '); row.appendChild(drill(pct(w.length, closed.length), 'ov-wr-' + c)); row.append(' (' + w.length + ' of ' + closed.length + ')');
+      wr.appendChild(row);
+    });
+    put('ov-wr', wr);
+    // Cycle
+    function median(xs) { xs = xs.slice().sort(function (a, b) { return a - b; }); if (!xs.length) return null; var m = Math.floor(xs.length / 2); return xs.length % 2 ? xs[m] : (xs[m - 1] + xs[m]) / 2; }
+    var cyc = el('div'), wonY = DEALS.filter(function (d) { return d.st === 'won' && d26(d) && d.cl; });
+    [['All', null], ['Recurring', 'Recurring'], ['Project', 'Project']].forEach(function (x) {
+      var l = wonY.filter(function (d) { return !x[1] || d.cls === x[1]; }), md = median(l.map(function (d) { return (Date.parse(d.cl) - Date.parse(d.cd)) / DAY; }));
+      cyc.appendChild(el('div', null, x[0] + ': ' + (md == null ? '—' : int.format(md) + ' days') + ' (' + l.length + ')'));
+    });
+    put('ov-cycle', cyc);
+    // Charts
+    var qs = [1, 2, 3, 4], cats = ['M', 'I', 'S', 'U'];
+    legend('legend-ov-opps', cats.map(function (c) { return [CAT_LABEL[c], CAT_COLOR[c]]; }));
+    colChart('ov-opps', qs.map(function (q) { return 'Q' + q + ' ' + YEAR; }), cats.map(function (c) {
+      return {label: CAT_LABEL[c], color: CAT_COLOR[c], data: qs.map(function (q) { return DEALS.filter(function (d) { return d26(d) && qOf(d.cd) === q && (d.cat === c || (c === 'U' && d.cat === 'O')); }).length; })};
+    }), function (di, j) { var c = cats[di], q = qs[j]; openDrill(dealsSpec(CAT_LABEL[c] + ', Q' + q + ' ' + YEAR, 'Sales Pipeline deals created in the quarter.', DEALS.filter(function (d) { return d26(d) && qOf(d.cd) === q && (d.cat === c || (c === 'U' && d.cat === 'O')); }))); });
+    legend('legend-ov-spend', [['Actual', '#0055A5'], ['Estimate', '#8FB3DB']]);
+    colChart('ov-spend', qs.map(function (q) { return 'Q' + q + ' ' + YEAR; }), [
+      {label: 'Actual', color: '#0055A5', data: qs.map(function (q) { return Math.round(spendQ('program', YEAR, q, 'actual')); })},
+      {label: 'Estimate', color: '#8FB3DB', data: qs.map(function (q) { return Math.round(spendQ('program', YEAR, q, 'estimate')); })}], null, true);
+    // Takeaway
+    var t = $('ov-takeaway');
+    if (!HAS_SPEND) { t.textContent = 'Spend is missing, so returns cannot be shown. Check the HubDB table endsight_marketing_spend.'; }
+    else t.replaceChildren(document.createTextNode(pl + ': marketing program spend of ' + money.format(spend) + ' returned '), drill(mult(gv / spend), 'ov-goal'),
+      document.createTextNode(' on the rep-label measure against the 3× goal, and '), drill(mult(tv / spend), 'ov-touch'),
+      document.createTextNode(' counting every won deal with a tracked marketing touch ' + (winSel.value === 'close' ? 'before close.' : 'before it was created.')));
+    $('ov-sub').textContent = 'Sales Pipeline only. Recurring is MRR and project is the one-time total; return figures count recurring MRR × 36. Click any number for the deals behind it.';
+  }
+
+  // ---------- Return on spend ----------
+  function renderRoi() {
+    var p = periodSel.value, pl = periodLabel(), spend = spendFor(p, 'program');
+    var won = DEALS.filter(wonIn);
+    var rows = [
+      ['Rep label: Marketing Generated + Influenced (the goal measure)', won.filter(function (d) { return d.cat === 'M' || d.cat === 'I'; })],
+      ['Rep label: Marketing Generated only', won.filter(function (d) { return d.cat === 'M'; })],
+      ['Touch data: won with a tracked touch', won.filter(function (d) { return touchesOf(d).length > 0; })]
+    ];
+    $('goal-sub').textContent = pl + '. Value = recurring MRR × 36 + project $ (Unclassified and Multi-type left out), divided by marketing program spend. Goal 3.0×.';
+    var avgRec = (function () { var r = won.filter(function (d) { return d.cls === 'Recurring'; }); return r.length ? sumBy(r, function (d) { return d.amt || 0; }) / r.length * 36 : null; })();
+    fillTable('goal-t', rows.map(function (r, i) {
+      var l = r[1], v = goalValue(l), rec = sumBy(l, function (d) { return amt(d, 'Recurring'); }), proj = sumBy(l, function (d) { return amt(d, 'Project'); });
+      DRILLS['goal-' + i] = dealsSpec(r[0], pl + '.', l);
+      var gap = 3 * spend - v;
+      return [{text: r[0]}, {node: drill(int.format(l.length), 'goal-' + i)}, {text: money.format(rec)}, {text: money.format(proj)}, {text: money.format(v)}, {text: HAS_SPEND ? money.format(spend) : '—'},
+        {text: HAS_SPEND ? mult(v / spend) : '—'}, {text: !HAS_SPEND ? '—' : gap <= 0 ? 'Goal met' : money.format(gap), sub: gap > 0 && avgRec ? '≈ ' + dec.format(gap / avgRec) + ' average recurring wins' : null}];
+    }));
+    // Sensitivity: single deals whose removal moves the goal multiple by more than 0.5x
+    var base = rows[0][1], bv = goalValue(base);
+    var big = HAS_SPEND ? base.filter(function (d) { return goalValue([d]) / spend > 0.5; }).sort(function (x, y) { return goalValue([y]) - goalValue([x]); }) : [];
+    var bigNames = big.slice(0, 3).map(function (d) { return d.name; }).join(', ') + (big.length > 3 ? ' and ' + (big.length - 3) + ' more' : '');
+    var sens = $('goal-sens');
+    if (big.length) {
+      var without = bv - goalValue(big);
+      sens.textContent = 'Read with care: ' + bigNames + (big.length === 1 ? ' moves' : ' each move') + ' the multiple by more than 0.5×. Without ' + (big.length === 1 ? 'it' : 'them') + ' the goal measure is ' + mult(without / spend) + '.' + (FY_NEXT_PROG ? ' FY' + (YEAR + 1) + ' needs ' + money.format(3 * FY_NEXT_PROG) + ' of value to hit 3× on the ' + money.format(FY_NEXT_PROG) + ' program plan.' : '');
+    } else sens.textContent = FY_NEXT_PROG ? 'FY' + (YEAR + 1) + ' needs ' + money.format(3 * FY_NEXT_PROG) + ' of value to hit 3× on the ' + money.format(FY_NEXT_PROG) + ' program plan.' : '';
+    // ROI rows
+    var basis = basisSel.value, cost = spendFor(p, basis), mo = +monthsSel.value;
+    $('roi-sub').textContent = pl + '. First-year value = recurring MRR × ' + mo + ' + project $. Cost = ' + (basis === 'all' ? 'program spend + team comp' : 'program spend') + '. Pipeline rows use deals created in the period; Unclassified deals are left out of value.';
+    var created = DEALS.filter(function (d) { return createdIn(d) && d.cat === 'M'; });
+    var r2 = [
+      ['Marketing Generated won', won.filter(function (d) { return d.cat === 'M'; })],
+      ['Marketing Influenced won', won.filter(function (d) { return d.cat === 'I'; })],
+      ['Won with a tracked touch', won.filter(function (d) { return touchesOf(d).length > 0; })],
+      ['Marketing-generated pipeline created', created]
+    ];
+    fillTable('roi-t', r2.map(function (r, i) {
+      var l = r[1], rec = sumBy(l, function (d) { return amt(d, 'Recurring'); }), proj = sumBy(l, function (d) { return amt(d, 'Project'); }), v = fyv(rec, proj);
+      DRILLS['roi-' + i] = dealsSpec(r[0], pl + '.', l);
+      return [{text: r[0]}, {node: drill(int.format(l.length), 'roi-' + i)}, {text: money.format(rec)}, {text: money.format(proj)}, {text: money.format(v)}, {text: HAS_SPEND ? money.format(cost) : '—'}, {text: HAS_SPEND ? usd2.format(v / cost) : '—'}];
+    }));
+  }
+
+  // ---------- Channels ----------
+  function renderChannels() {
+    var pl = periodLabel(), list = DEALS.filter(d26), by = {};
+    list.forEach(function (d) { var k = d.src && d.src.charAt(0) === '(' ? d.src : d.src ? srcLabel(d.src) : 'No source recorded'; if (k === 'Offline sources') k = 'Offline / sales-entered'; (by[k] = by[k] || []).push(d); });
+    var keys = Object.keys(by).sort(function (x, y) { return by[y].length - by[x].length; });
+    fillTable('ch-src', keys.map(function (k, i) {
+      var l = by[k], w = l.filter(function (d) { return d.st === 'won'; }), lo = l.filter(function (d) { return d.st === 'lost'; }), o = l.filter(function (d) { return d.st === 'open'; });
+      DRILLS['src-' + i] = dealsSpec(k, 'Sales Pipeline deals created this year.', l); DRILLS['src-w-' + i] = dealsSpec(k + ': won', '', w); DRILLS['src-l-' + i] = dealsSpec(k + ': lost', '', lo); DRILLS['src-o-' + i] = dealsSpec(k + ': open', '', o);
+      return [{text: k}, {node: drill(int.format(l.length), 'src-' + i)}, {node: drill(int.format(w.length), 'src-w-' + i)}, {node: drill(int.format(lo.length), 'src-l-' + i)}, {node: drill(int.format(o.length), 'src-o-' + i)},
+        {text: pct(w.length, w.length + lo.length)}, {text: money.format(sumBy(l, function (d) { return amt(d, 'Recurring'); }))}, {text: money.format(sumBy(l, function (d) { return amt(d, 'Project'); }))}, {text: money.format(sumBy(w, function (d) { return amt(d, 'Recurring'); }))}];
+    }));
+    // New contacts by source
+    var nc = C.newContacts || {}, ncKeys = Object.keys(nc).filter(function (k) { return k !== 'OFFLINE'; }).sort(function (x, y) { return nc[y] - nc[x]; });
+    var total = sumBy(Object.keys(nc), function (k) { return nc[k]; });
+    $('ch-contacts-sub').textContent = int.format(total) + ' contacts created this year. ' + int.format(nc.OFFLINE || 0) + ' came from offline sources (imports, integrations, sales-entered) and are left off the chart.';
+    barChart('ch-contacts', ncKeys.map(function (k) { return k ? srcLabel(k) : 'No source'; }), [{label: 'Contacts', data: ncKeys.map(function (k) { return nc[k]; }), color: '#0055A5'}], {onPick: null});
+    // Credit by group
+    var won = DEALS.filter(wonIn), model = modelSel.value, g = credit(won, model, groupSel.value);
+    var gk = Object.keys(g).sort(function (x, y) { return fyv(g[y].rec, g[y].proj) - fyv(g[x].rec, g[x].proj); });
+    $('ch-credit-title').textContent = 'Won revenue credited by ' + groupLabel().toLowerCase();
+    $('ch-credit-col').textContent = groupLabel();
+    $('ch-credit-sub').textContent = pl + ', ' + MODEL_LABEL[model] + ' credit. Only won deals with a tracked touch are credited.';
+    fillTable('ch-credit', gk.map(function (k, i) {
+      var x = g[k], items = Object.keys(x.deals).map(function (id) { return x.deals[id]; });
+      DRILLS['chc-' + i] = creditSpec(k, pl + ', ' + MODEL_LABEL[model] + ' credit.', items);
+      return [{text: k}, {node: drill(int.format(items.length), 'chc-' + i)}, {text: money.format(x.rec)}, {text: money.format(x.proj)}];
+    }));
+    showTable('ch-credit', 'ch-credit-e', gk.length);
+  }
+
+  // ---------- Pipeline & attribution ----------
+  function renderAttribution() {
+    var pl = periodLabel(), won = DEALS.filter(wonIn), mo = +monthsSel.value;
+    var winTxt = winSel.value === 'close' ? 'on or before the deal closed' : 'on or before the deal was created';
+    $('lad-sub').textContent = pl + '. Tracked touch = a Touchpoint Member record for any contact on the deal, ' + winTxt + '. Recurring is MRR, project is the one-time total.';
+    var lad = CLASSES.map(function (cls) {
+      var A = won.filter(function (d) { return d.cls === cls; }), B = A.filter(function (d) { return touchesOf(d).length > 0; }), N = A.filter(function (d) { return !touchesOf(d).length; });
+      var unit = cls === 'Recurring' ? ' MRR' : '';
+      DRILLS['lad-a-' + cls] = dealsSpec(cls + ': all closed won', pl + '.', A); DRILLS['lad-b-' + cls] = dealsSpec(cls + ': won with a tracked touch', pl + '.', B, {label: 'Touches', cell: function (d) { return pathOf(d); }}); DRILLS['lad-n-' + cls] = dealsSpec(cls + ': won with no tracked touch', pl + '.', N);
+      var sA = sumBy(A, function (d) { return d.amt || 0; }), sB = sumBy(B, function (d) { return d.amt || 0; }), sN = sumBy(N, function (d) { return d.amt || 0; });
+      return [{text: cls}, {node: drill(money.format(sA) + unit, 'lad-a-' + cls), sub: plural(A.length, 'deal', 'deals')}, {node: drill(money.format(sB) + unit, 'lad-b-' + cls), sub: plural(B.length, 'deal', 'deals')},
+        {text: pct(sB, sA)}, {node: drill(money.format(sN) + unit, 'lad-n-' + cls), sub: plural(N.length, 'deal', 'deals')},
+        {text: cls === 'Recurring' ? money.format(sB * mo) : cls === 'Project' ? money.format(sB) : '—'}];
+    });
+    fillTable('lad-t', lad);
+    // Model comparison
+    var by = groupSel.value, models = ['linear', 'ushaped', 'first', 'last'], G = {}, keys = {};
+    models.forEach(function (m) { G[m] = credit(won, m, by); Object.keys(G[m]).forEach(function (k) { keys[k] = 1; }); });
+    var ks = Object.keys(keys).sort(function (x, y) { var a1 = G.linear[x] || {rec: 0, proj: 0}, b1 = G.linear[y] || {rec: 0, proj: 0}; return fyv(b1.rec, b1.proj) - fyv(a1.rec, a1.proj); });
+    $('cmp-col').textContent = groupLabel();
+    $('cmp-sub').textContent = 'The same touched won deals credited four ways. Each cell is first-year value (recurring MRR × ' + mo + ' + project $); the line under it splits recurring MRR and project $.';
+    fillTable('cmp-t', ks.map(function (k, i) {
+      return [{text: k}].concat(models.map(function (m) {
+        var x = G[m][k];
+        if (!x) return {text: '—'};
+        var key = 'cmp-' + m + '-' + i;
+        DRILLS[key] = creditSpec(k + ', ' + MODEL_LABEL[m] + ' credit', pl + '.', Object.keys(x.deals).map(function (id) { return x.deals[id]; }));
+        return {node: drill(money.format(fyv(x.rec, x.proj)), key), sub: money.format(x.rec) + ' MRR · ' + money.format(x.proj) + ' project'};
+      }));
+    }));
+    showTable('cmp-t', 'cmp-e', ks.length);
+    // By close quarter
+    fillTable('q-t', [1, 2, 3, 4].map(function (q) {
+      var l = won.filter(function (d) { return qOf(d.cl) === q && touchesOf(d).length > 0; });
+      DRILLS['q-' + q] = dealsSpec('Q' + q + ' ' + YEAR + ': won with a tracked touch', winTxt + '.', l, {label: 'Touches', cell: function (d) { return pathOf(d); }});
+      return [{text: 'Q' + q + ' ' + YEAR}, {node: drill(int.format(l.length), 'q-' + q)}, {text: money.format(sumBy(l, function (d) { return amt(d, 'Recurring'); }))}, {text: money.format(sumBy(l, function (d) { return amt(d, 'Project'); }))}];
+    }));
+    // By category
+    fillTable('cat-t', ['M', 'I', 'S', 'U'].map(function (c) {
+      var l = won.filter(function (d) { return d.cat === c || (c === 'U' && d.cat === 'O'); });
+      DRILLS['cat-' + c] = dealsSpec(CAT_LABEL[c] + ': closed won', pl + '.', l);
+      return [{text: CAT_LABEL[c]}, {node: drill(int.format(l.length), 'cat-' + c)}, {text: money.format(sumBy(l, function (d) { return amt(d, 'Recurring'); }))}, {text: money.format(sumBy(l, function (d) { return amt(d, 'Project'); }))}, {text: money.format(sumBy(l, function (d) { return d.cls === 'Unclassified' || d.cls === 'Multi-type' ? d.amt || 0 : 0; }))}];
+    }));
+    // Rep label vs touch data
+    $('lab-sub').textContent = pl + '. Every won deal lands in one bucket: labeled = Deal Source Category is Marketing Generated or Influenced; touch = a tracked touch ' + winTxt + '.';
+    var B = [['Both: labeled and touched', function (d, l, t) { return l && t; }], ['Touch data only', function (d, l, t) { return !l && t; }],
+      ['Label only: created before ' + YEAR + ' (before touch tracking)', function (d, l, t) { return l && !t && d.cd < Y0; }], ['Label only: no tracked touch before the cutoff', function (d, l, t) { return l && !t && d.cd >= Y0; }], ['Neither', function (d, l, t) { return !l && !t; }]];
+    fillTable('lab-t', B.map(function (b, i) {
+      var l = won.filter(function (d) { return b[1](d, d.cat === 'M' || d.cat === 'I', touchesOf(d).length > 0); });
+      DRILLS['lab-' + i] = dealsSpec(b[0], pl + '.', l, {label: 'Touches', cell: function (d) { return pathOf(d); }});
+      var rec = sumBy(l, function (d) { return amt(d, 'Recurring'); }), proj = sumBy(l, function (d) { return amt(d, 'Project'); });
+      return [{text: b[0]}, {node: drill(int.format(l.length), 'lab-' + i)}, {text: money.format(rec)}, {text: money.format(proj)}, {text: money.format(fyv(rec, proj))}];
+    }));
+  }
+
+  // ---------- Webinars & events ----------
+  function renderEvents() {
+    var pl = periodLabel(), end = periodEnd(), won = DEALS.filter(wonIn);
+    var webinars = TP_LIST.filter(function (t) { return t.type === 'Webinar'; });
+    $('wb-sub').textContent = pl + '. Registrations come from Touchpoint Members. No member is marked Attended yet, so attendance shows as 0 until attendance is loaded into the Touchpoint model.';
+    var first = {};
+    MEMBERS.forEach(function (m) { if (!first[m.c]) first[m.c] = m.d; });
+    fillTable('wb-t', webinars.map(function (t, i) {
+      var l = MEMBERS.filter(function (m) { return m.tp === t.id && m.d >= Y0 && m.d <= end; }), reg = l.filter(function (m) { return m.s === 'Registered'; }), att = l.filter(function (m) { return m.s === 'Attended'; });
+      var nw = l.filter(function (m) { return first[m.c] === m.d; });
+      var wd = won.filter(function (d) { return touchesOf(d).some(function (m) { return m.tp === t.id; }); });
+      DRILLS['wb-r-' + i] = memberSpec(t.name + ': registered', pl + '.', reg); DRILLS['wb-a-' + i] = memberSpec(t.name + ': attended', pl + '.', att);
+      DRILLS['wb-c-' + i] = contactsSpec(t.name, pl + '.', l); DRILLS['wb-n-' + i] = contactsSpec(t.name + ': first touch with Endsight', 'Contacts whose first tracked touch was this webinar.', nw);
+      DRILLS['wb-d-' + i] = dealsSpec(t.name + ': won deals touched', pl + ', ' + (winSel.value === 'close' ? 'touch before close.' : 'touch before the deal was created.'), wd, {label: 'Touches', cell: function (d) { return pathOf(d, function (m) { return m.tp === t.id; }); }});
+      return [{node: tpLink(t)}, {node: drill(int.format(reg.length), 'wb-r-' + i)}, {node: drill(int.format(att.length), 'wb-a-' + i)}, {node: drill(int.format(uniq(l, function (m) { return m.c; }).length), 'wb-c-' + i)},
+        {node: drill(int.format(uniq(nw, function (m) { return m.c; }).length), 'wb-n-' + i)}, {node: drill(int.format(wd.length), 'wb-d-' + i)},
+        {text: money.format(sumBy(wd, function (d) { return amt(d, 'Recurring'); }))}, {text: money.format(sumBy(wd, function (d) { return amt(d, 'Project'); }))}];
+    }));
+    showTable('wb-t', 'wb-e', webinars.length);
+    var evs = (DATA.events || []).filter(function (e) { return e.eventDate >= Y0 && e.eventDate <= end; }).sort(function (x, y) { return String(y.eventDate).localeCompare(String(x.eventDate)); });
+    fillTable('ev-t', evs.map(function (e) { return [{node: a(e.name, link.campaign(e.id))}, {text: fmtDate(e.eventDate)}, {text: e.registrations == null ? '—' : int.format(e.registrations)}, {text: e.attendees == null ? '—' : int.format(e.attendees)}, {text: e.influencedContacts == null ? '—' : int.format(e.influencedContacts)}]; }));
+    showTable('ev-t', 'ev-e', evs.length);
+  }
+
+  // ---------- 2027 plan ----------
+  var PLAN_KEY = 'endsight-cockpit-plan';
+  function renderPlan() {
+    var won = DEALS.filter(function (d) { return d.st === 'won' && d.cl >= Y0; });
+    var rec = won.filter(function (d) { return d.cls === 'Recurring'; }), proj = won.filter(function (d) { return d.cls === 'Project'; });
+    var mClosed = DEALS.filter(function (d) { return d26(d) && d.cat === 'M' && d.st !== 'open'; }), mWon = mClosed.filter(function (d) { return d.st === 'won'; });
+    var defaults = {budget: Math.round(FY_NEXT_PROG || 0), mrr: Math.round(sumBy(rec, function (d) { return d.amt || 0; })), proj: Math.round(sumBy(proj, function (d) { return d.amt || 0; })),
+      avgMrr: rec.length ? Math.round(sumBy(rec, function (d) { return d.amt || 0; }) / rec.length) : 0, avgProj: proj.length ? Math.round(sumBy(proj, function (d) { return d.amt || 0; }) / proj.length) : 0,
+      winRate: mClosed.length ? Math.round(mWon.length / mClosed.length * 100) : 25};
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(PLAN_KEY) || '{}') || {}; } catch (e) { saved = {}; }
+    var fields = [['budget', 'FY' + (YEAR + 1) + ' program budget ($)'], ['mrr', 'New recurring MRR target ($/month)'], ['proj', 'New project revenue target ($)'], ['avgMrr', 'Average MRR per recurring win ($)'], ['avgProj', 'Average project deal ($)'], ['winRate', 'Marketing-generated win rate (%)']];
+    var box = $('plan-inputs');
+    if (!box.childElementCount) {
+      fields.forEach(function (f) {
+        var lab = el('label', 'planf'); lab.setAttribute('for', 'plan-' + f[0]); lab.appendChild(el('span', null, f[1]));
+        var inp = el('input'); inp.type = 'number'; inp.id = 'plan-' + f[0]; inp.min = '0'; inp.step = 'any';
+        inp.value = saved[f[0]] != null ? saved[f[0]] : defaults[f[0]];
+        inp.addEventListener('input', function () { var s = {}; fields.forEach(function (g) { s[g[0]] = +$('plan-' + g[0]).value; }); try { localStorage.setItem(PLAN_KEY, JSON.stringify(s)); } catch (e) {} renderPlan(); });
+        lab.appendChild(inp); box.appendChild(lab);
+      });
+      var reset = el('button', 'btn', 'Reset to this year\'s actuals'); reset.type = 'button';
+      reset.addEventListener('click', function () { try { localStorage.removeItem(PLAN_KEY); } catch (e) {} fields.forEach(function (f) { $('plan-' + f[0]).value = defaults[f[0]]; }); renderPlan(); });
+      box.appendChild(reset);
+    }
+    var v = {}; fields.forEach(function (f) { v[f[0]] = +$('plan-' + f[0]).value || 0; });
+    var mo = +monthsSel.value;
+    var needRec = v.avgMrr ? Math.ceil(v.mrr / v.avgMrr) : 0, needProj = v.avgProj ? Math.ceil(v.proj / v.avgProj) : 0, need = needRec + needProj;
+    var opps = v.winRate ? Math.ceil(need / (v.winRate / 100)) : 0, target = v.mrr * mo + v.proj;
+    fillTable('plan-t', [
+      [{text: 'Won deals needed'}, {text: int.format(need), sub: needRec + ' recurring + ' + needProj + ' project'}],
+      [{text: 'Opportunities needed'}, {text: int.format(opps), sub: 'at a ' + v.winRate + '% win rate'}],
+      [{text: 'Allowable cost per opportunity'}, {text: opps ? money.format(v.budget / opps) : '—'}],
+      [{text: 'First-year value of the target'}, {text: money.format(target), sub: 'MRR × ' + mo + ' + project'}],
+      [{text: 'Return on the budget'}, {text: v.budget ? mult(target / v.budget) : '—', sub: 'goal 3.0×; 3× needs ' + money.format(3 * v.budget)}]
+    ]);
+    $('plan-note').textContent = 'Defaults: budget from the FY' + (YEAR + 1) + ' plan in HubDB; targets, averages and win rate from ' + YEAR + ' Sales Pipeline wins (' + rec.length + ' recurring, ' + proj.length + ' project).';
+  }
+
+  // ---------- Checks & data quality ----------
+  function renderChecks() {
+    var pl = periodLabel(), won = DEALS.filter(wonIn), rows = [];
+    function chk(name, ok, detail) { rows.push([{text: name}, {node: pill(ok ? 'Pass' : 'Check', ok ? 'pill' : 'pill follow')}, {text: detail}]); }
+    var byCls = CLASSES.map(function (c) { var l = won.filter(function (d) { return d.cls === c; }); return c + ' ' + l.length + ' / ' + usd2.format(sumBy(l, function (d) { return d.amt || 0; })); });
+    var sumCls = sumBy(CLASSES, function (c) { return sumBy(won.filter(function (d) { return d.cls === c; }), function (d) { return d.amt || 0; }); }), sumAll = sumBy(won, function (d) { return d.amt || 0; });
+    chk('Won by class adds up to all won', Math.abs(sumCls - sumAll) < 0.01, pl + ': ' + won.length + ' won, ' + usd2.format(sumAll) + '. ' + byCls.join(' · '));
+    ['linear', 'ushaped', 'first', 'last'].forEach(function (m) {
+      var g = credit(won, m, 'type'), credited = sumBy(Object.keys(g), function (k) { return g[k].rec + g[k].proj + g[k].other; });
+      var touched = sumBy(won.filter(function (d) { return touchesOf(d).length > 0; }), function (d) { return d.amt || 0; });
+      chk(MODEL_LABEL[m].replace(/^./, function (c) { return c.toUpperCase(); }) + ' credit hands out exactly the touched won value', Math.abs(credited - touched) < 0.5, usd2.format(credited) + ' credited vs ' + usd2.format(touched) + ' on touched won deals');
+    });
+    var dup = DEALS.length - uniq(DEALS, function (d) { return d.id; }).length;
+    chk('No duplicate deals', dup === 0, DEALS.length + ' Sales Pipeline deals pulled' + (dup ? ', ' + dup + ' duplicated' : ''));
+    chk('Only Sales Pipeline deals', true, 'The data pull filters on pipeline = Sales Pipeline before anything else.');
+    var progAct = spendRange('program', Y0, ACT_END, 'actual'), compAct = spendRange('comp', Y0, ACT_END, 'actual');
+    chk('Spend loaded from HubDB', HAS_SPEND, HAS_SPEND ? 'Jan to Sep program ' + usd2.format(progAct) + ' + comp ' + usd2.format(compAct) + ' = ' + usd2.format(progAct + compAct) + ' (should equal the Marketing income statement total)' : 'No rows read from endsight_marketing_spend');
+    chk('Deals created this year', true, DEALS.filter(d26).length + ' Sales Pipeline deals created since ' + fmtDate(Y0) + '; compare with the Rep Performance dashboard.');
+    fillTable('chk-t', rows);
+    // Data quality
+    var dq = [], wonY = DEALS.filter(function (d) { return d.st === 'won' && d.cl >= Y0; });
+    function gap(name, list, why, spec) { var k = 'dq-' + dq.length; DRILLS[k] = spec || dealsSpec(name, '', list); dq.push([{text: name}, {node: drill(int.format(list.length), k)}, {text: why}]); }
+    gap('Won deals with no Deal Source Category', wonY.filter(function (d) { return d.cat === 'U'; }), 'They fall out of the 3× goal measure.');
+    gap('Won deals with no contact', wonY.filter(function (d) { return !(d.c || []).length; }), 'No contact means no touch can ever be credited.');
+    gap('Won deals with no Deal Record Type', wonY.filter(function (d) { return !d.recordType; }), 'Class comes from the deal name, or the deal is Unclassified and left out of value.');
+    gap('Open deals with no Deal Record Type', DEALS.filter(function (d) { return d.st === 'open' && !d.recordType; }), 'They will close Unclassified unless set.');
+    gap('Won deals with no amount', wonY.filter(function (d) { return d.amt == null; }), 'They add nothing to any value figure.');
+    var st = DATA.touchpointStats || {};
+    var noSrc = MEMBERS.filter(function (m) { return !m.src; });
+    gap('Touchpoint Members with no engagement source', noSrc, 'They show as No source in channel views.', memberSpec('Touchpoint Members with no engagement source', '', noSrc));
+    var att = MEMBERS.filter(function (m) { return m.s === 'Attended'; });
+    gap('Touchpoint Members marked Attended', att, 'Webinar attendance is not in the Touchpoint model yet; every webinar member is Registered.', memberSpec('Attended', '', att));
+    var noCost = TP_LIST.filter(function (t) { return t.cost == null; });
+    DRILLS['dq-cost'] = {title: 'Touchpoints with no cost', sub: 'Cost is needed for return by touchpoint.', count: plural(noCost.length, 'touchpoint', 'touchpoints'), columns: [{label: 'Touchpoint'}, {label: 'Type'}], rows: noCost.map(function (t) { return [tpLink(t), tpKind(t)]; })};
+    dq.push([{text: 'Touchpoints with no cost'}, {node: drill(int.format(noCost.length) + ' of ' + int.format(TP_LIST.length), 'dq-cost')}, {text: 'Return by touchpoint needs cost on each Touchpoint record.'}]);
+    if (st.members != null) {
+      dq.push([{text: 'Touchpoint Members with no linked contact'}, {text: int.format(st.noContactLink || 0)}, {text: 'They cannot reach a deal. Counted after matching by email.'}]);
+      dq.push([{text: 'Touchpoint Members with no Touchpoint'}, {text: int.format(st.noTouchpointId || 0)}, {text: 'They are left out of every view.'}]);
+      dq.push([{text: 'Touchpoint Members from internal or test domains'}, {text: int.format(st.excluded || 0)}, {text: 'Left out on purpose (endsight.net, revopsglobal.com).'}]);
+    }
+    fillTable('dq-t', dq);
+  }
+
+  // ---------- Tabs, state, render ----------
+  var TABS = ['overview', 'roi', 'channels', 'attribution', 'events', 'plan', 'checks'];
+  var tab = 'overview';
+  function renderAll() {
+    DRILLS = {};
+    var w = $('warn'), msgs = [];
+    if (!DEALS.length) msgs.push('No Sales Pipeline deals reached this page. The nightly pull may have failed; the other views still work.');
+    if (!HAS_SPEND) msgs.push('Spend rows could not be read from the HubDB table endsight_marketing_spend, so return figures are blank.');
+    if (!TP_LIST.length) msgs.push('No Touchpoint records reached this page.');
+    w.hidden = !msgs.length; w.textContent = msgs.join(' ');
+    if (tab === 'overview') renderOverview();
+    else if (tab === 'roi') renderRoi();
+    else if (tab === 'channels') renderChannels();
+    else if (tab === 'attribution') renderAttribution();
+    else if (tab === 'events') renderEvents();
+    else if (tab === 'plan') renderPlan();
+    else renderChecks();
+  }
+  function setTab(name, focus) {
+    tab = TABS.indexOf(name) >= 0 ? name : 'overview';
+    TABS.forEach(function (t) { var b = $('tab-' + t), on = t === tab; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; $('p-' + t).hidden = !on; });
+    if (focus) $('tab-' + tab).focus();
+    document.querySelectorAll('.toolbar [data-for]').forEach(function (x) { x.hidden = x.getAttribute('data-for').split(' ').indexOf(tab) < 0; });
+    renderAll();
+    writeHash();
+  }
+  function readHash() { var p = new URLSearchParams(location.hash.slice(1)); var o = {}; ['tab', 'period', 'win', 'model', 'group', 'months', 'basis'].forEach(function (k) { o[k] = p.get(k); }); return o; }
+  function writeHash() {
+    var p = new URLSearchParams();
+    p.set('tab', tab); p.set('period', periodSel.value); p.set('win', winSel.value); p.set('model', modelSel.value); p.set('group', groupSel.value); p.set('months', monthsSel.value); p.set('basis', basisSel.value);
+    history.replaceState(null, '', '#' + p.toString());
+  }
+  function setSel(sel, v) { if (v != null && Array.prototype.some.call(sel.options, function (o) { return o.value === v; })) sel.value = v; }
+  var h = readHash();
+  setSel(periodSel, h.period); setSel(winSel, h.win); setSel(modelSel, h.model); setSel(groupSel, h.group); setSel(monthsSel, h.months); setSel(basisSel, h.basis);
+  [periodSel, winSel, modelSel, groupSel, monthsSel, basisSel].forEach(function (x) { x.addEventListener('change', function () { writeHash(); renderAll(); }); });
+  TABS.forEach(function (t, i) {
+    var b = $('tab-' + t);
+    b.addEventListener('click', function () { setTab(t); });
+    b.addEventListener('keydown', function (e) {
+      var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : null;
+      if (j == null) return; e.preventDefault(); setTab(TABS[(j + TABS.length) % TABS.length], true);
+    });
+  });
+  var asof = DATA.generatedAt ? new Intl.DateTimeFormat('en-US', {month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: DATA.timeZone || 'America/Los_Angeles', timeZoneName: 'short'}).format(new Date(DATA.generatedAt)) : null;
+  $('asof').textContent = asof ? 'Data as of ' + asof + '.' : '';
+  setTab(h.tab || 'overview');
+  initRefresh();
+
+  // Refresh button. Asks our Cloudflare Worker to start the GitHub job that pulls from HubSpot and
+  // republishes this page, follows the run, then reloads once the new version is live.
+  // The GitHub token stays in the Worker; the page only knows its URL.
+  // Hidden when the page was built without an endpoint.
+  function initRefresh() {
+    var cfg = null;
+    try { cfg = JSON.parse(document.getElementById('es-refresh').textContent || 'null'); } catch (e) { cfg = null; }
+    if (!cfg || !cfg.endpoint || !window.fetch || location.protocol === 'file:') return;
+    var btn = $('refresh-btn'), status = $('refresh-status');
+    $('refresh-ctl').hidden = false;
+    function call(method, query) {
+      return fetch(cfg.endpoint + (query || ''), {
+        method: method, cache: 'no-store', credentials: 'omit',
+        headers: method === 'POST' ? {'Content-Type': 'application/json'} : {}, body: method === 'POST' ? '{}' : undefined
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) { var e = new Error(j.error || 'HTTP ' + r.status); e.status = r.status; throw e; }
+          return j;
+        });
+      });
+    }
+    function say(text, bad) { status.textContent = text; status.className = 'rs' + (bad ? ' bad' : ''); }
+    function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+    function done(text, bad) { say(text, bad); btn.disabled = false; btn.textContent = 'Refresh data'; }
+    var asOf = DATA.generatedAt || '';
+
+    // When the function could not see the new run yet, look for the newest run created after the click.
+    function findRun(since, tries) {
+      return call('GET').then(function (j) {
+        if (j.run && Date.parse(j.run.createdAt) >= Date.parse(since) - 10000) return j.run;
+        if (tries <= 0) throw new Error('run not found');
+        return wait(3000).then(function () { return findRun(since, tries - 1); });
+      });
+    }
+    function follow(run, started) {
+      if (run.status === 'completed') return Promise.resolve(run);
+      var secs = Math.round((Date.now() - started) / 1000);
+      say(run.status === 'queued' || run.status === 'pending' || run.status === 'waiting' ? 'Refresh queued...' : 'Pulling the latest data from HubSpot (' + secs + 's, usually about a minute)...');
+      return wait(5000).then(function () { return call('GET', '?run=' + run.id); }).then(function (j) { return follow(j.run, started); });
+    }
+    // Ask the server for this page until it carries newer data than the copy on screen.
+    function waitForPage(deadline) {
+      var u = location.pathname + (location.search ? location.search + '&' : '?') + 'r=' + Date.now();
+      return fetch(u, {cache: 'no-store', credentials: 'same-origin'}).then(function (r) { return r.text(); }).then(function (html) {
+        var m = html.match(/"generatedAt":"([^"]+)"/); // from the es-meta block
+        if (m && m[1] > asOf) return true;
+        if (Date.now() > deadline) return false;
+        return wait(5000).then(function () { return waitForPage(deadline); });
+      });
+    }
+    btn.addEventListener('click', function () {
+      btn.disabled = true; btn.textContent = 'Refreshing...';
+      var started = Date.now();
+      say('Starting refresh...');
+      call('POST').then(function (j) {
+        return j.run ? j.run : findRun(j.dispatchedAt || new Date(started).toISOString(), 10);
+      }).then(function (run) { return follow(run, started); }).then(function (run) {
+        if (run.conclusion !== 'success') throw new Error('run ' + run.conclusion);
+        say('Data pulled. Loading the new version...');
+        return waitForPage(Date.now() + 180000).then(function (fresh) {
+          if (fresh) { location.reload(); return; }
+          done('The data is up to date as of the time above.');
+        });
+      }).catch(function (e) {
+        var msg = e.status === 503 ? 'Refresh is not set up yet. The data still updates every morning.'
+          : e.status >= 400 ? 'Refresh is unavailable right now. The data still updates every morning.'
+          : /^run /.test(e.message) ? 'The refresh did not finish. The page still shows the data above; try again in a few minutes.'
+          : 'Could not reach the refresh service. Try again in a few minutes.';
+        done(msg, true);
+      });
+    });
+  }
+}
+})();
+</script>
+<!--HUBSPOT_FOOTER-->
+</body>
+</html>
