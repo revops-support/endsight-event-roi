@@ -211,8 +211,8 @@
         <option value="36" selected>36 months</option>
       </select></label>
       <label for="basis" data-for="roi">Cost basis<select id="basis">
-        <option value="program" selected>Program spend</option>
-        <option value="all">Program spend + team comp</option>
+        <option value="program" selected>Marketing spend</option>
+        <option value="all">Marketing spend + team comp</option>
       </select></label>
     </div>
   </div>
@@ -223,7 +223,7 @@
     <p class="takeaway" id="ov-takeaway"></p>
     <p class="sub" id="ov-sub"></p>
     <div class="grid">
-      <div class="card hero"><h3>Marketing program spend</h3><div class="big" id="ov-spend"></div><div class="note" id="ov-spend-note"></div></div>
+      <div class="card hero"><h3>Marketing spend</h3><div class="big" id="ov-spend"></div><div class="note" id="ov-spend-note"></div></div>
       <div class="card hero"><h3>Return vs 3&times; goal (rep label)</h3><div class="big" id="ov-goal"></div><div class="note" id="ov-goal-note"></div></div>
       <div class="card hero"><h3>Return on touch data</h3><div class="big" id="ov-tgoal"></div><div class="note" id="ov-tgoal-note"></div></div>
       <div class="card hero"><h3>Marketing-generated opportunities</h3><div class="big" id="ov-mgo"></div><div class="note" id="ov-mgo-note"></div></div>
@@ -241,9 +241,9 @@
         <div class="chart vchart" id="w-ov-opps"><canvas id="c-ov-opps" role="img" aria-label="New opportunities by quarter and deal source category"></canvas></div>
       </div>
       <div class="card">
-        <h3><span>Program spend by quarter</span></h3>
+        <h3><span>Marketing spend by month</span></h3>
         <div class="legend" id="legend-ov-spend"></div>
-        <div class="chart vchart" id="w-ov-spend"><canvas id="c-ov-spend" role="img" aria-label="Marketing program spend by quarter"></canvas></div>
+        <div class="chart vchart" id="w-ov-spend"><canvas id="c-ov-spend" role="img" aria-label="Marketing spend by month"></canvas></div>
       </div>
     </div>
   </section>
@@ -253,7 +253,7 @@
     <p class="sub" id="goal-sub"></p>
     <div class="card">
       <div class="tablewrap"><table class="matrix">
-        <thead><tr><th>Measure</th><th>Won deals</th><th>Recurring MRR</th><th>Project $</th><th>Value (MRR &times; 36 + project)</th><th>Program spend</th><th>Return</th><th>Gap to 3&times;</th></tr></thead>
+        <thead><tr><th>Measure</th><th>Won deals</th><th>Recurring MRR</th><th>Project $</th><th>Value (MRR &times; 36 + project)</th><th>Marketing spend</th><th>Return</th><th>Gap to 3&times;</th></tr></thead>
         <tbody id="goal-t"></tbody>
       </table></div>
       <p class="sub" id="goal-sens" style="margin:12px 0 0"></p>
@@ -373,8 +373,8 @@
       <dt>Deal source category</dt><dd>The rep's label on the deal: Marketing Generated (M), Sales Generated/Marketing Influenced (I), Sales Generated (S), or blank.</dd>
       <dt>Status</dt><dd>Won = closed won. Lost = closed lost or the No Show stage. Open = everything else. Won revenue counts by close date, pipeline by create date.</dd>
       <dt>Periods</dt><dd>Jan to Sep is the headline because spend is actual there. Year to date adds Q4 so far, with Q4 spend prorated by days elapsed from the Q4 estimate. When team comp is included, Q4 comp so far is estimated at the Jan to Sep quarterly average.</dd>
-      <dt>Spend</dt><dd>Read from the HubDB table "endsight_marketing_spend" (from the Marketing &amp; Sales income statements). Program spend excludes team comp and Sales-department tools.</dd>
-      <dt>3&times; goal</dt><dd>Won deals labeled Marketing Generated or Marketing Influenced, by close date. Value = recurring MRR &times; 36 + project dollars; Unclassified and Multi-type are left out. Divided by program spend. Goal 3.0&times;. The touch-data row uses the same formula on won deals with a tracked touch instead of the label.</dd>
+      <dt>Spend</dt><dd>Read from the HubDB table "endsight_marketing_spend". Marketing spend is the monthly figure Allison shares (Jan to Sep actual). Oct to Dec is estimated at the Jul to Sep run rate until those months are added. Team comp, used only with the "program + team comp" cost basis, comes from the Marketing income statement.</dd>
+      <dt>3&times; goal</dt><dd>Won deals labeled Marketing Generated or Marketing Influenced, by close date. Value = recurring MRR &times; 36 + project dollars; Unclassified and Multi-type are left out. Divided by marketing spend. Goal 3.0&times;. The touch-data row uses the same formula on won deals with a tracked touch instead of the label.</dd>
       <dt>Tracked touch</dt><dd>A Touchpoint Member record (form fill, page visit, webinar registration) for any contact associated with the deal, dated on or before the deal's create date (or close date, with the other setting). Email opens and clicks, sales meetings and calls are not touches in this model.</dd>
       <dt>Credit models</dt><dd>Linear splits a deal's value evenly across its touches. U-shaped gives 40% to the first touch, 40% to the lead-creation touch (the touch dated closest to that contact's create date) and 20% across the rest; one touch gets 100%, two get 50/50. First and last touch give everything to one touch. Every model hands out exactly the value of the touched deals, so the models only change how it splits across touchpoints and channels.</dd>
       <dt>Approximate dates</dt><dd>Backfilled page visits before Nov 24, 2026 are dated to the 1st of the month.</dd>
@@ -817,7 +817,7 @@ function start(DATA) {
     DRILLS['ov-touch'] = dealsSpec('Won deals with a tracked touch', pl + '. Touches ' + (winSel.value === 'close' ? 'on or before close.' : 'on or before the deal was created.'), touched, {label: 'Touches', cell: function (d) { return pathOf(d); }});
     DRILLS['ov-mgo'] = dealsSpec('Marketing-generated opportunities', 'Sales Pipeline deals created ' + pl + ' with Deal Source Category = Marketing Generated.', mgo);
     put('ov-spend', el('span', null, HAS_SPEND ? money.format(spend) : '—'));
-    $('ov-spend-note').textContent = HAS_SPEND ? (p === 'ytd' ? 'Jan to Sep actual + ' + pctFmt.format(Q4FRAC) + ' of the Q4 estimate' : 'Jan to Sep actual, program only') : 'No spend rows found in HubDB';
+    $('ov-spend-note').textContent = HAS_SPEND ? (p === 'ytd' ? 'Jan to Sep actual + ' + pctFmt.format(Q4FRAC) + ' of the Q4 estimate' : 'Jan to Sep actual, monthly marketing spend') : 'No spend rows found in HubDB';
     var gv = goalValue(labeled), tv = goalValue(touched);
     put('ov-goal', drill(HAS_SPEND ? mult(gv / spend) : '—', 'ov-goal'));
     $('ov-goal-note').textContent = money.format(gv) + ' value from ' + plural(labeled.length, 'won deal', 'won deals') + ' labeled M or I';
@@ -829,7 +829,7 @@ function start(DATA) {
     $('ov-touch-note').textContent = moneyRec(sumBy(touched, function (d) { return amt(d, 'Recurring'); })) + ' · ' + money.format(sumBy(touched, function (d) { return amt(d, 'Project'); })) + ' project';
     var mgoAct = DEALS.filter(function (d) { return d.cd >= Y0 && d.cd <= (p === 'ytd' ? end : ACT_END) && d.cat === 'M'; });
     put('ov-cpo', el('span', null, HAS_SPEND && mgoAct.length ? money.format(spend / mgoAct.length) : '—'));
-    $('ov-cpo-note').textContent = 'Program spend ÷ ' + plural(mgoAct.length, 'marketing-generated opportunity', 'marketing-generated opportunities');
+    $('ov-cpo-note').textContent = 'Marketing spend ÷ ' + plural(mgoAct.length, 'marketing-generated opportunity', 'marketing-generated opportunities');
     // Win rates
     var wr = el('div');
     ['M', 'I', 'S'].forEach(function (c) {
@@ -854,13 +854,18 @@ function start(DATA) {
       return {label: CAT_LABEL[c], color: CAT_COLOR[c], data: qs.map(function (q) { return DEALS.filter(function (d) { return d26(d) && qOf(d.cd) === q && (d.cat === c || (c === 'U' && d.cat === 'O')); }).length; })};
     }), function (di, j) { var c = cats[di], q = qs[j]; openDrill(dealsSpec(CAT_LABEL[c] + ', Q' + q + ' ' + YEAR, 'Sales Pipeline deals created in the quarter.', DEALS.filter(function (d) { return d26(d) && qOf(d.cd) === q && (d.cat === c || (c === 'U' && d.cat === 'O')); }))); });
     legend('legend-ov-spend', [['Actual', '#0055A5'], ['Estimate', '#8FB3DB']]);
-    colChart('ov-spend', qs.map(function (q) { return 'Q' + q + ' ' + YEAR; }), [
-      {label: 'Actual', color: '#0055A5', data: qs.map(function (q) { return Math.round(spendQ('program', YEAR, q, 'actual')); })},
-      {label: 'Estimate', color: '#8FB3DB', data: qs.map(function (q) { return Math.round(spendQ('program', YEAR, q, 'estimate')); })}], null, true);
+    var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    function spendMonth(m, basis) {
+      return sumBy(SPEND.filter(function (r) { return r.type === 'program' && r.basis === basis && +r.start.slice(0, 4) === YEAR && +r.start.slice(5, 7) <= m && +r.end.slice(5, 7) >= m; }), function (r) {
+        var span = +r.end.slice(5, 7) - +r.start.slice(5, 7) + 1; return r.amount / span; });
+    }
+    colChart('ov-spend', MONTHS.map(function (m) { return m + ' ' + String(YEAR).slice(2); }), [
+      {label: 'Actual', color: '#0055A5', data: MONTHS.map(function (x, i) { return Math.round(spendMonth(i + 1, 'actual')); })},
+      {label: 'Estimate', color: '#8FB3DB', data: MONTHS.map(function (x, i) { return Math.round(spendMonth(i + 1, 'estimate')); })}], null, true);
     // Takeaway
     var t = $('ov-takeaway');
     if (!HAS_SPEND) { t.textContent = 'Spend is missing, so returns cannot be shown. Check the HubDB table endsight_marketing_spend.'; }
-    else t.replaceChildren(document.createTextNode(pl + ': marketing program spend of ' + money.format(spend) + ' returned '), drill(mult(gv / spend), 'ov-goal'),
+    else t.replaceChildren(document.createTextNode(pl + ': marketing spend of ' + money.format(spend) + ' returned '), drill(mult(gv / spend), 'ov-goal'),
       document.createTextNode(' on the rep-label measure against the 3× goal, and '), drill(mult(tv / spend), 'ov-touch'),
       document.createTextNode(' counting every won deal with a tracked marketing touch ' + (winSel.value === 'close' ? 'before close.' : 'before it was created.')));
     $('ov-sub').textContent = 'Sales Pipeline only. Recurring is MRR and project is the one-time total; return figures count recurring MRR × 36. Click any number for the deals behind it.';
@@ -875,7 +880,7 @@ function start(DATA) {
       ['Rep label: Marketing Generated only', won.filter(function (d) { return d.cat === 'M'; })],
       ['Touch data: won with a tracked touch', won.filter(function (d) { return touchesOf(d).length > 0; })]
     ];
-    $('goal-sub').textContent = pl + '. Value = recurring MRR × 36 + project $ (Unclassified and Multi-type left out), divided by marketing program spend. Goal 3.0×.';
+    $('goal-sub').textContent = pl + '. Value = recurring MRR × 36 + project $ (Unclassified and Multi-type left out), divided by marketing spend. Goal 3.0×.';
     var avgRec = (function () { var r = won.filter(function (d) { return d.cls === 'Recurring'; }); return r.length ? sumBy(r, function (d) { return d.amt || 0; }) / r.length * 36 : null; })();
     fillTable('goal-t', rows.map(function (r, i) {
       var l = r[1], v = goalValue(l), rec = sumBy(l, function (d) { return amt(d, 'Recurring'); }), proj = sumBy(l, function (d) { return amt(d, 'Project'); });
@@ -891,11 +896,11 @@ function start(DATA) {
     var sens = $('goal-sens');
     if (big.length) {
       var without = bv - goalValue(big);
-      sens.textContent = 'Read with care: ' + bigNames + (big.length === 1 ? ' moves' : ' each move') + ' the multiple by more than 0.5×. Without ' + (big.length === 1 ? 'it' : 'them') + ' the goal measure is ' + mult(without / spend) + '.' + (FY_NEXT_PROG ? ' FY' + (YEAR + 1) + ' needs ' + money.format(3 * FY_NEXT_PROG) + ' of value to hit 3× on the ' + money.format(FY_NEXT_PROG) + ' program plan.' : '');
-    } else sens.textContent = FY_NEXT_PROG ? 'FY' + (YEAR + 1) + ' needs ' + money.format(3 * FY_NEXT_PROG) + ' of value to hit 3× on the ' + money.format(FY_NEXT_PROG) + ' program plan.' : '';
+      sens.textContent = 'Read with care: ' + bigNames + (big.length === 1 ? ' moves' : ' each move') + ' the multiple by more than 0.5×. Without ' + (big.length === 1 ? 'it' : 'them') + ' the goal measure is ' + mult(without / spend) + '.' + (FY_NEXT_PROG ? ' FY' + (YEAR + 1) + ' needs ' + money.format(3 * FY_NEXT_PROG) + ' of value to hit 3× on the ' + money.format(FY_NEXT_PROG) + ' program plan, which is on the income statement basis.' : '');
+    } else sens.textContent = FY_NEXT_PROG ? 'FY' + (YEAR + 1) + ' needs ' + money.format(3 * FY_NEXT_PROG) + ' of value to hit 3× on the ' + money.format(FY_NEXT_PROG) + ' program plan, which is on the income statement basis.' : '';
     // ROI rows
     var basis = basisSel.value, cost = spendFor(p, basis), mo = +monthsSel.value;
-    $('roi-sub').textContent = pl + '. First-year value = recurring MRR × ' + mo + ' + project $. Cost = ' + (basis === 'all' ? 'program spend + team comp' : 'program spend') + '. Pipeline rows use deals created in the period; Unclassified deals are left out of value.';
+    $('roi-sub').textContent = pl + '. First-year value = recurring MRR × ' + mo + ' + project $. Cost = ' + (basis === 'all' ? 'marketing spend + team comp' : 'marketing spend') + '. Pipeline rows use deals created in the period; Unclassified deals are left out of value.';
     var created = DEALS.filter(function (d) { return createdIn(d) && d.cat === 'M'; });
     var r2 = [
       ['Marketing Generated won', won.filter(function (d) { return d.cat === 'M'; })],
@@ -1055,7 +1060,7 @@ function start(DATA) {
       [{text: 'First-year value of the target'}, {text: money.format(target), sub: 'MRR × ' + mo + ' + project'}],
       [{text: 'Return on the budget'}, {text: v.budget ? mult(target / v.budget) : '—', sub: 'goal 3.0×; 3× needs ' + money.format(3 * v.budget)}]
     ]);
-    $('plan-note').textContent = 'Defaults: budget from the FY' + (YEAR + 1) + ' plan in HubDB; targets, averages and win rate from ' + YEAR + ' Sales Pipeline wins (' + rec.length + ' recurring, ' + proj.length + ' project).';
+    $('plan-note').textContent = 'Defaults: budget from the FY' + (YEAR + 1) + ' plan in HubDB; targets, averages and win rate from ' + YEAR + ' Sales Pipeline wins (' + rec.length + ' recurring, ' + proj.length + ' project). The FY' + (YEAR + 1) + ' plan figure is on the income statement basis; ' + YEAR + ' monthly marketing spend runs at about ' + money.format(spendRange('program', Y0, YEAR + '-12-31')) + ' for the year, so set the budget to the figure you will measure against.';
   }
 
   // ---------- Checks & data quality ----------
@@ -1074,7 +1079,9 @@ function start(DATA) {
     chk('No duplicate deals', dup === 0, DEALS.length + ' Sales Pipeline deals pulled' + (dup ? ', ' + dup + ' duplicated' : ''));
     chk('Only Sales Pipeline deals', true, 'The data pull filters on pipeline = Sales Pipeline before anything else.');
     var progAct = spendRange('program', Y0, ACT_END, 'actual'), compAct = spendRange('comp', Y0, ACT_END, 'actual');
-    chk('Spend loaded from HubDB', HAS_SPEND, HAS_SPEND ? 'Jan to Sep program ' + usd2.format(progAct) + ' + comp ' + usd2.format(compAct) + ' = ' + usd2.format(progAct + compAct) + ' (should equal the Marketing income statement total)' : 'No rows read from endsight_marketing_spend');
+    var isAct = spendRange('program_income_statement', Y0, ACT_END, 'actual');
+    chk('Spend loaded from HubDB', HAS_SPEND, HAS_SPEND ? 'Jan to Sep marketing spend ' + usd2.format(progAct) + ' from ' + SPEND.filter(function (r) { return r.type === 'program' && r.basis === 'actual' && r.start >= Y0 && r.end <= ACT_END; }).length + ' monthly rows. Team comp ' + usd2.format(compAct) + '.' : 'No rows read from endsight_marketing_spend');
+    if (isAct) chk('Marketing spend vs the income statement', false, 'The monthly figures add up to ' + usd2.format(progAct) + ' for Jan to Sep; the income statement program spend is ' + usd2.format(isAct) + '. Return figures divide by the monthly figures. Confirm which spend the 3× goal should use.');
     chk('Deals created this year', true, DEALS.filter(d26).length + ' Sales Pipeline deals created since ' + fmtDate(Y0) + '; compare with the Rep Performance dashboard.');
     fillTable('chk-t', rows);
     // Data quality
